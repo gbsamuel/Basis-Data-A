@@ -45,6 +45,7 @@ $divisions = $pdo->query("
            COUNT(j.id_job) as total_jobs
     FROM division d
     JOIN company c ON d.id_company = c.id_company
+    LEFT JOIN job j ON d.id_division = j.id_division
     WHERE d.id_company = 1
     GROUP BY d.id_division 
     ORDER BY d.nama_divisi ASC

@@ -1,0 +1,13 @@
+body { margin:0; background:#fff; font-family:"Times New Roman", Times, serif; color:#000; }
+.wrap { width:940px; padding:18px 20px 16px; }
+.cap { text-align:center; font-size:17px; margin-bottom:2px; line-height:1.25; }
+table { width:100%; border-collapse:collapse; font-size:17px; }
+th, td { text-align:center; padding:3px 6px; border-bottom:1px solid #000; vertical-align:middle; }
+thead th { font-weight:bold; border-top:2px solid #000; border-bottom:1.5px solid #000; line-height:1.15; }
+thead tr:not(:first-child) th { border-top:0; }
+th.grp { border-bottom:1px solid #000; }
+th.div { font-weight:normal; font-style:italic; }
+td.best { font-weight:bold; }
+tr.sub td { font-weight:bold; }
+tr.last td, td.lastcell { border-bottom:2px solid #000; }
+.note { font-size:15px; margin-top:6px; line-height:1.3; }

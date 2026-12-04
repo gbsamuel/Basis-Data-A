@@ -112,107 +112,141 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Pendaftaran Akun Pelamar - SIREKA';
+$pageTitle = 'Daftar Akun Pelamar - SIREKA';
+$hideFooter = true;
 require_once __DIR__ . '/../includes/header.php';
-require_once __DIR__ . '/../includes/navbar.php';
 ?>
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card-custom p-4 p-md-5 border-0 shadow-sm">
-                <div class="text-center mb-4">
-                    <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-2 px-3 mb-2 shadow-sm">
-                        <i class="bi bi-person-plus-fill fs-3"></i>
-                    </div>
-                    <h3 class="fw-bold mb-1">Daftar Akun Pelamar</h3>
-                    <p class="text-muted small">Bergabunglah dengan SIREKA untuk memulai perjalanan karier Anda</p>
-                </div>
+<div class="auth-ebolt-screen">
+    <!-- Semi-transparent dark blue overlay with soft blur -->
+    <div class="auth-ebolt-overlay" aria-hidden="true"></div>
 
-                <?php if (!empty($errors)): ?>
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Mohon perbaiki kesalahan berikut:</div>
-                        <ul class="mb-0 small ps-3">
-                            <?php foreach ($errors as $err): ?>
-                                <li><?= htmlspecialchars($err) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                <?php endif; ?>
+    <!-- Arc decorative line matching reference design -->
+    <div class="auth-ebolt-arc" aria-hidden="true"></div>
 
-                <form method="POST" action="<?= BASE_URL ?>/auth/register.php" class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">NIK KTP (16 Digit) <span class="text-danger">*</span></label>
-                        <input type="text" name="nik" maxlength="16" required class="form-control" placeholder="3201xxxxxxxxxxxx" value="<?= htmlspecialchars($formData['nik']) ?>">
-                    </div>
+    <!-- Top Left Brand Badge -->
+    <a href="<?= BASE_URL ?>/" class="auth-ebolt-brand" title="Kembali ke Beranda">
+        <i class="bi bi-briefcase-fill text-primary fs-5"></i>
+        <span>SIREKA</span>
+    </a>
 
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
-                        <input type="text" name="nama" required class="form-control" placeholder="Nama sesuai KTP" value="<?= htmlspecialchars($formData['nama']) ?>">
-                    </div>
+    <!-- Top Right Quick Links -->
+    <div class="auth-ebolt-nav">
+        <a href="<?= BASE_URL ?>/jobs.php" class="btn btn-sm btn-light rounded-pill border shadow-sm px-3 fw-medium">
+            <i class="bi bi-search me-1"></i> Lowongan
+        </a>
+        <a href="<?= BASE_URL ?>/auth/login.php" class="btn btn-sm btn-dark rounded-pill shadow-sm px-3 fw-medium">
+            Masuk ke Akun
+        </a>
+    </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Alamat Email <span class="text-danger">*</span></label>
-                        <input type="email" name="email" required class="form-control" placeholder="nama@email.com" value="<?= htmlspecialchars($formData['email']) ?>">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Nomor WhatsApp / Telepon <span class="text-danger">*</span></label>
-                        <input type="tel" name="no_telepon" required class="form-control" placeholder="0812xxxxxxxx" value="<?= htmlspecialchars($formData['no_telepon']) ?>">
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Tanggal Lahir <span class="text-danger">*</span></label>
-                        <input type="date" name="tanggal_lahir" required class="form-control" value="<?= htmlspecialchars($formData['tanggal_lahir']) ?>">
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Pendidikan Terakhir <span class="text-danger">*</span></label>
-                        <select name="pendidikan_terakhir" required class="form-select">
-                            <option value="">Pilih Jenjang</option>
-                            <option value="SMA / SMK" <?= $formData['pendidikan_terakhir'] === 'SMA / SMK' ? 'selected' : '' ?>>SMA / SMK</option>
-                            <option value="D3" <?= $formData['pendidikan_terakhir'] === 'D3' ? 'selected' : '' ?>>D3</option>
-                            <option value="D4 / S1" <?= $formData['pendidikan_terakhir'] === 'D4 / S1' ? 'selected' : '' ?>>D4 / S1</option>
-                            <option value="S2" <?= $formData['pendidikan_terakhir'] === 'S2' ? 'selected' : '' ?>>S2</option>
-                            <option value="S3" <?= $formData['pendidikan_terakhir'] === 'S3' ? 'selected' : '' ?>>S3</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Tahun Lulus <span class="text-danger">*</span></label>
-                        <input type="number" name="tahun_lulus" min="1970" max="<?= date('Y') + 1 ?>" required class="form-control" value="<?= htmlspecialchars((string)$formData['tahun_lulus']) ?>">
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label small fw-semibold">Alamat Domisili <span class="text-danger">*</span></label>
-                        <textarea name="alamat" rows="2" required class="form-control" placeholder="Alamat lengkap tempat tinggal saat ini"><?= htmlspecialchars($formData['alamat']) ?></textarea>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Kata Sandi <span class="text-danger">*</span></label>
-                        <input type="password" name="password" minlength="6" required class="form-control" placeholder="Minimal 6 karakter">
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label small fw-semibold">Ulangi Kata Sandi <span class="text-danger">*</span></label>
-                        <input type="password" name="confirm_password" minlength="6" required class="form-control" placeholder="Ketik ulang kata sandi">
-                    </div>
-
-                    <div class="col-12 pt-2">
-                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold shadow-sm">
-                            <i class="bi bi-check2-circle me-1"></i> Selesaikan Pendaftaran
-                        </button>
-                    </div>
-
-                    <div class="col-12 text-center small text-muted">
-                        Sudah memiliki akun SIREKA? 
-                        <a href="<?= BASE_URL ?>/auth/login.php" class="fw-bold text-primary">Masuk ke Akun</a>
-                    </div>
-                </form>
-            </div>
+    <!-- Wide Floating Glassmorphic Register Card -->
+    <div class="auth-ebolt-card auth-ebolt-card-wide my-4">
+        <!-- Floating square icon box -->
+        <div class="auth-ebolt-icon-box">
+            <i class="bi bi-person-plus-fill fs-4 text-dark"></i>
         </div>
+
+        <h3 class="fw-bolder mb-1 text-center text-dark" style="letter-spacing: -0.02em;">Daftar Akun Pelamar</h3>
+        <p class="text-muted small text-center mb-4 px-1" style="line-height: 1.45;">
+            Bergabunglah dengan SIREKA untuk memulai perjalanan karier teknologi Anda
+        </p>
+
+        <?php if (!empty($errors)): ?>
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 py-2.5 px-3 mb-4" role="alert">
+                <div class="fw-bold small mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Mohon perbaiki kesalahan berikut:</div>
+                <ul class="mb-0 small ps-3">
+                    <?php foreach ($errors as $err): ?>
+                        <li><?= htmlspecialchars($err) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="<?= BASE_URL ?>/auth/register.php" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">NIK KTP (16 Digit) <span class="text-danger">*</span></label>
+                <input type="text" name="nik" maxlength="16" required class="form-control auth-ebolt-control" placeholder="3201xxxxxxxxxxxx" value="<?= htmlspecialchars($formData['nik']) ?>">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                <input type="text" name="nama" required class="form-control auth-ebolt-control" placeholder="Nama sesuai KTP" value="<?= htmlspecialchars($formData['nama']) ?>">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Alamat Email <span class="text-danger">*</span></label>
+                <input type="email" name="email" required class="form-control auth-ebolt-control" placeholder="nama@email.com" value="<?= htmlspecialchars($formData['email']) ?>">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Nomor WhatsApp / Telepon <span class="text-danger">*</span></label>
+                <input type="tel" name="no_telepon" required class="form-control auth-ebolt-control" placeholder="0812xxxxxxxx" value="<?= htmlspecialchars($formData['no_telepon']) ?>">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                <input type="date" name="tanggal_lahir" required class="form-control auth-ebolt-control" value="<?= htmlspecialchars($formData['tanggal_lahir']) ?>">
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Pendidikan Terakhir <span class="text-danger">*</span></label>
+                <select name="pendidikan_terakhir" required class="form-select auth-ebolt-control">
+                    <option value="">Pilih Jenjang</option>
+                    <option value="SMA / SMK" <?= $formData['pendidikan_terakhir'] === 'SMA / SMK' ? 'selected' : '' ?>>SMA / SMK</option>
+                    <option value="D3" <?= $formData['pendidikan_terakhir'] === 'D3' ? 'selected' : '' ?>>D3</option>
+                    <option value="D4 / S1" <?= $formData['pendidikan_terakhir'] === 'D4 / S1' ? 'selected' : '' ?>>D4 / S1</option>
+                    <option value="S2" <?= $formData['pendidikan_terakhir'] === 'S2' ? 'selected' : '' ?>>S2</option>
+                    <option value="S3" <?= $formData['pendidikan_terakhir'] === 'S3' ? 'selected' : '' ?>>S3</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Tahun Lulus <span class="text-danger">*</span></label>
+                <input type="number" name="tahun_lulus" min="1970" max="<?= date('Y') + 1 ?>" required class="form-control auth-ebolt-control" value="<?= htmlspecialchars((string)$formData['tahun_lulus']) ?>">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Alamat Domisili <span class="text-danger">*</span></label>
+                <textarea name="alamat" rows="2" required class="form-control auth-ebolt-control" placeholder="Alamat lengkap tempat tinggal saat ini"><?= htmlspecialchars($formData['alamat']) ?></textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Kata Sandi <span class="text-danger">*</span></label>
+                <div class="auth-ebolt-input-group">
+                    <i class="bi bi-lock text-muted me-2 fs-6"></i>
+                    <input type="password" id="reg_password" name="password" minlength="6" required class="auth-ebolt-input" placeholder="Minimal 6 karakter">
+                    <button type="button" class="auth-ebolt-toggle toggle-password" data-target="#reg_password" title="Lihat/Sembunyikan kata sandi" aria-label="Lihat kata sandi">
+                        <i class="bi bi-eye-slash text-muted fs-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Ulangi Kata Sandi <span class="text-danger">*</span></label>
+                <div class="auth-ebolt-input-group">
+                    <i class="bi bi-lock text-muted me-2 fs-6"></i>
+                    <input type="password" id="reg_confirm_password" name="confirm_password" minlength="6" required class="auth-ebolt-input" placeholder="Ketik ulang kata sandi">
+                    <button type="button" class="auth-ebolt-toggle toggle-password" data-target="#reg_confirm_password" title="Lihat/Sembunyikan kata sandi" aria-label="Lihat kata sandi">
+                        <i class="bi bi-eye-slash text-muted fs-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-12 pt-3">
+                <button type="submit" class="auth-ebolt-btn w-100">
+                    Selesaikan Pendaftaran
+                </button>
+            </div>
+
+            <div class="col-12 text-center mt-3">
+                <span class="small text-muted">Sudah memiliki akun SIREKA? </span>
+                <a href="<?= BASE_URL ?>/auth/login.php" class="small fw-bold text-dark text-decoration-underline">Masuk ke Akun</a>
+            </div>
+        </form>
     </div>
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

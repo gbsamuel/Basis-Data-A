@@ -22,12 +22,14 @@ require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 ?>
 
-<!-- Hero Section -->
-<div class="bg-corporate-blue py-5 text-white position-relative overflow-hidden">
-    <div class="container py-4 position-relative" style="z-index: 2;">
+<!-- Hero Section with Dynamic Moving City Building Background -->
+<section class="hero-building-section hero-subpage text-white position-relative overflow-hidden">
+    <div class="hero-building-bg" aria-hidden="true"></div>
+    <div class="hero-building-overlay" aria-hidden="true"></div>
+    <div class="container hero-building-content">
         <div class="row align-items-center g-4">
-            <div class="col-lg-8">
-                <span class="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm">
+            <div class="col-lg-8 reveal-fade-up">
+                <span class="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill mb-3 shadow-sm animate-soft-float">
                     <i class="bi bi-cpu-fill me-1"></i> Dedicated Tech Career Portal
                 </span>
                 <h1 class="display-5 fw-bold text-white mb-3">
@@ -37,16 +39,16 @@ require_once __DIR__ . '/includes/navbar.php';
                     Pelopor inovasi rekayasa perangkat lunak enterprise, cloud-native architecture, dan kecerdasan buatan (Artificial Intelligence) untuk mempercepat transformasi digital Indonesia.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="<?= BASE_URL ?>/jobs.php" class="btn btn-light text-primary fw-bold px-4 py-2 shadow-sm">
+                    <a href="<?= BASE_URL ?>/jobs.php" class="btn btn-warning text-dark fw-bold px-4 py-2 shadow-sm">
                         <i class="bi bi-briefcase-fill me-1"></i> Jelajahi Lowongan IT
                     </a>
-                    <a href="<?= BASE_URL ?>/helpdesk.php" class="btn btn-outline-light px-4 py-2">
+                    <a href="<?= BASE_URL ?>/helpdesk.php" class="btn btn-outline-light px-4 py-2 fw-semibold">
                         <i class="bi bi-chat-dots-fill me-1"></i> Kontak Tim Rekrutmen
                     </a>
                 </div>
             </div>
-            <div class="col-lg-4 d-none d-lg-block text-end">
-                <div class="p-4 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-25 shadow-sm text-start text-white">
+            <div class="col-lg-4 d-none d-lg-block text-end reveal-fade-up">
+                <div class="p-4 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-25 shadow-sm text-start text-white" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
                     <h6 class="fw-bold mb-3 text-warning"><i class="bi bi-geo-alt-fill me-2"></i>Kantor Pusat</h6>
                     <p class="small text-light mb-2"><?= htmlspecialchars($company['alamat'] ?? 'Cyber 2 Tower Lt. 18, Jakarta Selatan') ?></p>
                     <hr class="border-white border-opacity-25 my-2">
@@ -56,7 +58,7 @@ require_once __DIR__ . '/includes/navbar.php';
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- Values & Tech Culture -->
 <div class="container py-5">

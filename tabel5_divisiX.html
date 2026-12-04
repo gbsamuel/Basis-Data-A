@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  body { margin:0; background:#fff; font-family:"Times New Roman", Times, serif; color:#000; }
+  .wrap { width:940px; padding:18px 20px 20px; }
+  .cap { text-align:center; font-size:17px; margin-bottom:2px; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th, td { text-align:center; padding:3px 6px; border-bottom:1px solid #000; vertical-align:middle; }
+  thead th { font-weight:bold; border-top:2px solid #000; border-bottom:1.5px solid #000; line-height:1.15; }
+  thead tr:not(:first-child) th { border-top:0; }
+  tr.sub td { font-weight:bold; }
+  tr.grand td { font-weight:bold; border-bottom:2px solid #000; }
+</style></head><body><div class="wrap">
+<div class="cap">Tabel 5. Tabel Multidimensi Total Lamaran per Kuartal, Jenjang Pendidikan, dan Divisi</div>
+<table>
+<thead><tr>
+  <th rowspan="2" style="width:12%">Kuartal (Y)</th><th rowspan="2" style="width:20%">Jenjang<br>Pendidikan (Z)</th>
+  <th colspan="3" style="border-bottom:1px solid #000">Divisi (X)</th><th rowspan="2" style="width:10%">Total</th>
+</tr>
+<tr>
+  <th>Software<br>Engineering</th><th>Data Science<br>&amp; AI</th><th>Cloud Infrastructure<br>&amp; DevOps</th>
+</tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Q1</td><td>D3</td><td>5</td><td>2</td><td>4</td><td>11</td></tr>
+<tr><td>S1</td><td>24</td><td>15</td><td>9</td><td>48</td></tr>
+<tr><td>S2</td><td>2</td><td>3</td><td>0</td><td>5</td></tr>
+<tr class="sub"><td>Subtotal Q1</td><td>31</td><td>20</td><td>13</td><td>64</td></tr>
+<tr><td rowspan="4">Q2</td><td>D3</td><td>6</td><td>3</td><td>5</td><td>14</td></tr>
+<tr><td>S1</td><td>28</td><td>17</td><td>11</td><td>56</td></tr>
+<tr><td>S2</td><td>3</td><td>4</td><td>0</td><td>7</td></tr>
+<tr class="sub"><td>Subtotal Q2</td><td>37</td><td>24</td><td>16</td><td>77</td></tr>
+<tr class="grand"><td colspan="2">Grand Total</td><td>68</td><td>44</td><td>29</td><td>141</td></tr>
+</tbody></table>
+</div></body></html>

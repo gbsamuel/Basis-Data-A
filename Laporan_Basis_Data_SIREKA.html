@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Proyek Basis Data - SIREKA</title>
+<style>
+    body {
+        font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+        font-size: 11pt;
+        line-height: 1.6;
+        color: #1f2937;
+        margin: 40px;
+    }
+    h1.title {
+        color: #1e40af;
+        font-size: 24pt;
+        text-align: center;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    p.subtitle {
+        color: #4b5563;
+        font-size: 13pt;
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 30px;
+    }
+    h1 {
+        color: #1e40af;
+        font-size: 16pt;
+        border-bottom: 2px solid #bfdbfe;
+        padding-bottom: 4px;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+    h2 {
+        color: #1e3a8a;
+        font-size: 13pt;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+    h3 {
+        color: #2563eb;
+        font-size: 11pt;
+        margin-top: 15px;
+        margin-bottom: 8px;
+    }
+    p {
+        margin-top: 0;
+        margin-bottom: 10px;
+        text-align: justify;
+    }
+    ul, ol {
+        margin-top: 0;
+        margin-bottom: 15px;
+        padding-left: 25px;
+    }
+    li {
+        margin-bottom: 6px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0 25px 0;
+        font-size: 10pt;
+    }
+    th {
+        background-color: #eff6ff;
+        color: #1e40af;
+        font-weight: bold;
+        text-align: left;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+    }
+    td {
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        vertical-align: top;
+    }
+    tr:nth-child(even) {
+        background-color: #f8fafc;
+    }
+    .highlight {
+        color: #1e40af;
+        font-weight: bold;
+    }
+    .box-info {
+        background-color: #f0fdf4;
+        border-left: 4px solid #16a34a;
+        padding: 12px 16px;
+        margin: 15px 0;
+        border-radius: 4px;
+    }
+</style>
+</head>
+<body>
+
+<h1 class="title">LAPORAN PROYEK BASIS DATA</h1>
+<p class="subtitle"><strong>SIREKA</strong>: Sistem Informasi Rekrutmen &amp; Pengelolaan Kandidat Terintegrasi<br>
+<em>Studi Kasus: PT Solusi Teknologi Nusantara</em></p>
+
+<h1>2.1 Deskripsi Sistem</h1>
+<p><strong>SIREKA (Sistem Informasi Rekrutmen &amp; Pengelolaan Kandidat)</strong> merupakan platform web komprehensif yang dirancang untuk mengotomatisasi dan memodernisasi seluruh siklus rekrutmen talenta bidang Teknologi Informasi (IT) pada <strong>PT Solusi Teknologi Nusantara</strong>. Perusahaan ini adalah perusahaan pengembang solusi teknologi enterprise, arsitektur cloud native, rekayasa data analitik, dan implementasi kecerdasan buatan (AI) terkemuka di Indonesia.</p>
+
+<p>Sebelum adanya implementasi SIREKA, proses seleksi pelamar di perusahaan masih dilakukan secara manual dan terfragmentasi menggunakan email, formulir dokumen fisik, dan spreadsheet terpisah. Hal ini menimbulkan beberapa kendala operasional:</p>
+<ul>
+    <li><strong>Ketiadaan Skrining Terukur:</strong> Tim HR harus memeriksa resume kandidat secara manual tanpa adanya instrumen penilaian objektif, meningkatkan risiko ketidaksesuaian kompetensi (<em>skill mismatch</em>).</li>
+    <li><strong>Asimetri Informasi Pelamar:</strong> Pelamar tidak mendapatkan visibilitas mengenai progres tahapan lamaran mereka (<em>status tracking</em> tidak transparan), memicu ketidakpastian bagi pencari kerja.</li>
+    <li><strong>Hilangnya Potensi Kandidat Berkualitas:</strong> Pelamar bertalenta yang belum terpilih pada lowongan saat ini tidak terarsip secara terstruktur, sehingga ketika lowongan serupa dibuka kembali, proses rekrutmen harus diulang dari awal.</li>
+</ul>
+
+<p><strong>Fitur dan Nilai Unggul SIREKA:</strong></p>
+<ul>
+    <li><strong>Smart Matching Score Algorithm:</strong> Algoritma pembobotan otomatis yang menghitung persentase kecocokan antara keahlian teknis pelamar dengan syarat kompetensi formasi pekerjaan secara <em>real-time</em>.</li>
+    <li><strong>Applicant Tracking System (ATS) Multi-Tahap:</strong> Pelacakan alur seleksi transparan (<em>Applied &rarr; HR Review &rarr; Document Screening &rarr; Interview Scheduling &rarr; Interview &rarr; Final Decision &rarr; Accepted / Rejected</em>).</li>
+    <li><strong>Automated Talent Pool:</strong> Bank data kandidat unggulan yang disimpan secara terorganisir untuk dipanggil kembali sewaktu-waktu tanpa proses seleksi dari awal.</li>
+    <li><strong>Letter of Acceptance (LoA) Digital:</strong> Pembuatan dan penerbitan surat kontrak/penerimaan kerja resmi secara otomatis dengan nomor surat unik dan otorisasi legal perusahaan.</li>
+    <li><strong>Layanan Bantuan &amp; Komitmen SDGs 8:</strong> Fasilitas tiket bantuan/keluhan dan survei kepuasan pelamar untuk mendukung perwujudan seleksi yang adil, setara, dan profesional sesuai target <em>SDGs 8 (Decent Work &amp; Economic Growth)</em>.</li>
+</ul>
+
+<h1>2.2 Arsitektur Sistem</h1>
+<p>Sistem SIREKA dibangun dengan arsitektur tiga lapis (<strong>Three-Tier Architecture</strong>) guna menjamin modularitas, skalabilitas, dan keamanan aplikasi:</p>
+<ul>
+    <li><strong>1. Presentation Tier (Client/Frontend):</strong> Dibangun menggunakan HTML5, CSS3 kustom dengan sistem warna korporat (<em>Corporate Blue</em>), navigasi panel samping responsif (<em>Collapsible Sidebar Drawer</em>), serta JavaScript (Vanilla JS &amp; Bootstrap 5) untuk interaktivitas dinamis dan Chart.js untuk visualisasi grafik analitik.</li>
+    <li><strong>2. Application / Logic Tier (Server):</strong> Menggunakan PHP 8.x Native terstruktur dengan keamanan berbasis <em>Prepared Statements</em> (PDO), proteksi sesi, enkripsi kata sandi Bcrypt, serta pemisahan hak akses berbasis peran (<em>Role-Based Access Control</em>: Admin, Interviewer, User).</li>
+    <li><strong>3. Data Storage Tier (Database):</strong> Menggunakan RDBMS MySQL / MariaDB pada lingkungan pengembangan lokal dan TiDB Cloud Serverless pada lingkungan produksi cloud yang terhubung melalui antarmuka PHP Data Objects (PDO).</li>
+</ul>
+
+<h2>2.2.1 Entity Relationship Diagram (ERD)</h2>
+<p>Basis data <code>sireka_db</code> tersusun dari 17 entitas tabel yang saling berelasi secara terstruktur:</p>
+
+<table>
+    <thead>
+        <tr>
+            <th style="width: 22%;">Entitas Tabel</th>
+            <th style="width: 45%;">Peran &amp; Deskripsi</th>
+            <th style="width: 33%;">Kardinalitas Relasi</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>company</strong></td>
+            <td>Menyimpan profil induk PT Solusi Teknologi Nusantara.</td>
+            <td>1-to-Many ke <em>division, company_admin, interviewer, talent_pool</em></td>
+        </tr>
+        <tr>
+            <td><strong>division</strong></td>
+            <td>Divisi internal IT (Software Eng, Data Science &amp; AI, DevOps, dll).</td>
+            <td>Many-to-1 ke <em>company</em>; 1-to-Many ke <em>job</em></td>
+        </tr>
+        <tr>
+            <td><strong>job</strong></td>
+            <td>Daftar lowongan kerja IT aktif, syarat pendidikan, gaji, dan deadline.</td>
+            <td>Many-to-1 ke <em>division</em>; 1-to-Many ke <em>application &amp; job_skill</em></td>
+        </tr>
+        <tr>
+            <td><strong>skill</strong></td>
+            <td>Katalog master keahlian teknis dan profesional IT.</td>
+            <td>1-to-Many ke <em>user_skill &amp; job_skill</em></td>
+        </tr>
+        <tr>
+            <td><strong>user_all</strong></td>
+            <td>Tabel terpadu seluruh akun (Admin HR, Interviewer, dan Pelamar).</td>
+            <td>1-to-Many ke <em>user_skill, application, complaint, feedback</em></td>
+        </tr>
+        <tr>
+            <td><strong>user_skill</strong></td>
+            <td>Tabel persimpangan keahlian yang dikuasai pelamar beserta levelnya.</td>
+            <td>Many-to-1 ke <em>user_all</em> dan <em>skill</em> (Composite PK)</td>
+        </tr>
+        <tr>
+            <td><strong>job_skill</strong></td>
+            <td>Tabel persimpangan kualifikasi keahlian yang diwajibkan lowongan.</td>
+            <td>Many-to-1 ke <em>job</em> dan <em>skill</em> (Composite PK)</td>
+        </tr>
+        <tr>
+            <td><strong>application</strong></td>
+            <td>Data pendaftaran lamaran, berkas CV, status seleksi, dan match score.</td>
+            <td>Many-to-1 ke <em>user_all &amp; job</em>; 1-to-Many ke <em>history, interview, LoA</em></td>
+        </tr>
+        <tr>
+            <td><strong>candidate_stage_history</strong></td>
+            <td>Catatan audit kronologis perpindahan tahapan seleksi lamaran.</td>
+            <td>Many-to-1 ke <em>application</em> dan <em>user_all</em> (admin pengubah)</td>
+        </tr>
+        <tr>
+            <td><strong>interviewer</strong></td>
+            <td>Profil tim penguji wawancara dari pimpinan divisi IT.</td>
+            <td>Many-to-1 ke <em>company</em>; 1-to-Many ke <em>interview</em></td>
+        </tr>
+        <tr>
+            <td><strong>interview</strong></td>
+            <td>Jadwal sesi wawancara (tanggal, waktu, tautan meeting, catatan).</td>
+            <td>Many-to-1 ke <em>application</em> dan <em>interviewer</em></td>
+        </tr>
+        <tr>
+            <td><strong>loa</strong></td>
+            <td>Dokumen Letter of Acceptance resmi bagi pelamar yang diterima.</td>
+            <td>1-to-1 unik ke <em>application</em></td>
+        </tr>
+        <tr>
+            <td><strong>talent_pool</strong></td>
+            <td>Bank data talenta potensial yang disimpan untuk rekrutmen masa depan.</td>
+            <td>Many-to-1 ke <em>user_all, company</em>, dan <em>source application</em></td>
+        </tr>
+        <tr>
+            <td><strong>complaint &amp; feedback</strong></td>
+            <td>Manajemen tiket aduan bantuan pelamar dan survei rating kepuasan.</td>
+            <td>Many-to-1 ke <em>user_all</em></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>2.2.2 Skema Relasional &amp; Normalisasi Basis Data</h2>
+<p>Basis data <code>sireka_db</code> telah dirancang memenuhi kaidah normalisasi hingga <strong>Third Normal Form (3NF)</strong> guna mencegah redundansi data dan anomali manipulasi data:</p>
+<ul>
+    <li><strong>First Normal Form (1NF):</strong> Setiap atribut bernilai atomik tunggal. Keterampilan kandidat maupun lowongan tidak digabung dalam satu kolom teks, melainkan dinormalisasi menjadi relasi Many-to-Many melalui entitas katalog <code>skill</code> serta tabel persimpangan <code>user_skill</code> dan <code>job_skill</code>.</li>
+    <li><strong>Second Normal Form (2NF):</strong> Memenuhi 1NF dan seluruh atribut non-kunci bergantung secara fungsional penuh (<em>fully functionally dependent</em>) pada Primary Key. Pada tabel dengan composite primary key seperti <code>user_skill(nik, id_skill)</code>, kolom <code>level</code> bergantung penuh pada kombinasi kedua kunci tersebut.</li>
+    <li><strong>Third Normal Form (3NF):</strong> Memenuhi 2NF dan tidak mengandung ketergantungan transitif (<em>transitive dependency</em>). Seluruh kolom non-kunci hanya bergantung langsung pada Primary Key. Contoh: Informasi nama perusahaan tidak diduplikasi pada tabel lowongan (<code>job</code>), melainkan berelasi melalui <code>division</code> &rarr; <code>company</code>. Integritas data dijaga menggunakan klausa <code>ON DELETE CASCADE</code> dan <code>ON DELETE SET NULL</code>.</li>
+</ul>
+
+<h2>2.2.3 Arsitektur Alur Kerja Sistem (Process &amp; Data Flow)</h2>
+<p>Sistem mengintegrasikan alur operasional antara dua pihak pengguna utama:</p>
+
+<p><strong>A. Alur Pelamar (Job Seeker Workflow):</strong></p>
+<ol>
+    <li><strong>Pendaftaran &amp; Profil:</strong> Pelamar membuat akun, mengisi biodata, riwayat pendidikan, portofolio, serta memilih keahlian teknis yang dikuasai.</li>
+    <li><strong>Pencarian Lowongan:</strong> Pelamar menjelajahi katalog formasi IT, melihat detail kualifikasi, serta persentase kecocokan keahlian (Smart Match Score).</li>
+    <li><strong>Pengajuan Lamaran:</strong> Pelamar mengunggah berkas CV dan Cover Letter pada posisi yang diminati.</li>
+    <li><strong>Pemantauan Status ATS:</strong> Pelamar memantau posisi lamaran mereka secara transparan melalui visualisasi <em>step timeline</em>.</li>
+    <li><strong>Sesi Wawancara:</strong> Pelamar menerima informasi jadwal wawancara, nama pewawancara, serta tautan video conference.</li>
+    <li><strong>Penerimaan LoA:</strong> Pelamar yang berhasil dinyatakan lolos tahap akhir dapat mengakses dan mengunduh surat resmi Letter of Acceptance (LoA).</li>
+</ol>
+
+<p><strong>B. Alur Manajemen HR &amp; Rekruter (HR Admin Workflow):</strong></p>
+<ol>
+    <li><strong>Publikasi Formasi:</strong> HR membuat dan mempublikasikan lowongan kerja baru sesuai kebutuhan divisi IT.</li>
+    <li><strong>Skrining Berkas:</strong> HR meninjau lamaran masuk yang telah diurutkan berdasarkan skor kesesuaian keahlian tertinggi.</li>
+    <li><strong>Pembaruan Tahapan ATS:</strong> HR memperbarui status seleksi kandidat yang secara otomatis dicatat dalam riwayat audit rekrutmen.</li>
+    <li><strong>Penjadwalan Wawancara:</strong> HR menugaskan interviewer dari tim teknis dan menetapkan jadwal pertemuan.</li>
+    <li><strong>Keputusan Akhir:</strong>
+        <ul>
+            <li><em>Diterima:</em> Sistem menerbitkan surat resmi LoA secara instan.</li>
+            <li><em>Talent Pool:</em> Kandidat potensial dimasukkan ke bank talenta untuk kebutuhan masa depan.</li>
+            <li><em>Ditolak:</em> Sistem mengirimkan status pemberitahuan yang jelas dan sopan.</li>
+        </ul>
+    </li>
+    <li><strong>Monitoring &amp; Helpdesk:</strong> HR memantau indikator analitik dashboard serta menindaklanjuti tiket keluhan pelamar.</li>
+</ol>
+
+<h1>2.3 Perencanaan Implementasi</h1>
+<p>Pembangunan sistem SIREKA dilaksanakan menggunakan metodologi bertahap terstruktur (<em>Iterative Software Development Life Cycle</em>) dengan rencana fase berikut:</p>
+
+<table>
+    <thead>
+        <tr>
+            <th style="width: 25%;">Fase Pelaksanaan</th>
+            <th style="width: 45%;">Aktivitas Kerja</th>
+            <th style="width: 30%;">Output / Deliverables</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Fase 1: Analisis Kebutuhan</strong></td>
+            <td>Identifikasi alur bisnis rekrutmen PT Solusi Teknologi Nusantara, perumusan fitur ATS, algoritma Smart Match, dan dukungan SDGs 8.</td>
+            <td>Dokumen Spesifikasi Kebutuhan Sistem &amp; Matriks Fitur.</td>
+        </tr>
+        <tr>
+            <td><strong>Fase 2: Perancangan Basis Data</strong></td>
+            <td>Pemodelan konseptual dan logika basis data, pembuatan diagram ERD, normalisasi data 1NF-3NF, dan penyusunan skrip DDL MySQL.</td>
+            <td>File skema basis data <code>database.sql</code> dan dokumentasi kamus data.</td>
+        </tr>
+        <tr>
+            <td><strong>Fase 3: Desain Antarmuka (UI/UX)</strong></td>
+            <td>Penyusunan tata letak responsif, palet Corporate Blue, pembuatan panel samping fleksibel (Collapsible Sidebar Drawer), dan mockup.</td>
+            <td>Master template antarmuka responsif (publik, admin, dan user).</td>
+        </tr>
+        <tr>
+            <td><strong>Fase 4: Pengembangan Backend</strong></td>
+            <td>Pengembangan koneksi PDO, modul autentikasi multi-role, CRUD lowongan, algoritma kalkulasi matching score, dan generator surat LoA.</td>
+            <td>Source code backend PHP native modular dan fungsional.</td>
+        </tr>
+        <tr>
+            <td><strong>Fase 5: Pengujian &amp; Validasi</strong></td>
+            <td>Pengujian fungsional (<em>Black-box testing</em>), validasi kalkulasi kesesuaian skill, uji integritas foreign key, serta uji responsif layar.</td>
+            <td>Sistem stabil, aman dari celah SQL injection, dan bebas bug fungsional.</td>
+        </tr>
+        <tr>
+            <td><strong>Fase 6: Deployment &amp; Evaluasi</strong></td>
+            <td>Konfigurasi server lokal, migrasi basis data cloud TiDB Serverless, serta evaluasi kemudahan navigasi pengguna.</td>
+            <td>Aplikasi SIREKA aktif dan siap dioperasikan.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h1>2.4 Rencana Output Sistem</h1>
+<p>Sistem SIREKA menghasilkan luaran fungsional yang memberikan nilai tambah bagi seluruh pemangku kepentingan:</p>
+<ul>
+    <li><strong>1. Dashboard Eksekutif Real-Time:</strong> Menampilkan ringkasan metrik lowongan aktif, jumlah pelamar, lamaran masuk, dan grafik distribusi minat formasi per divisi IT.</li>
+    <li><strong>2. Rekomendasi Peringkat Kandidat (Smart Match Ranking):</strong> Daftar urut pelamar berbasis persentase kecocokan kompetensi teknis untuk mempercepat proses seleksi awal.</li>
+    <li><strong>3. Dokumen Digital Letter of Acceptance (LoA):</strong> Surat keputusan resmi penerimaan kerja berformat terstandarisasi dengan nomor registrasi unik dan otorisasi manajemen.</li>
+    <li><strong>4. Pelacakan Status Transparan (Applicant Tracking Timeline):</strong> Visualisasi tahapan seleksi interaktif yang memberikan kepastian progres kepada pelamar.</li>
+    <li><strong>5. Bank Data Talent Pool:</strong> Basis data talenta potensial yang terorganisir untuk memangkas biaya dan durasi rekrutmen formasi serupa di masa depan.</li>
+</ul>
+
+<h1>PROTOTYPE WEBSITE</h1>
+<p>Prototipe sistem SIREKA telah selesai dibangun dan berfungsi secara penuh dengan cakupan modul antarmuka sebagai berikut:</p>
+<ul>
+    <li><strong>1. Portal Publik:</strong> Menyediakan halaman beranda dengan katalog lowongan IT, filter pencarian divisi, profil perusahaan, informasi hak pelamar, dan layanan helpdesk WhatsApp.</li>
+    <li><strong>2. Sistem Autentikasi:</strong> Modul registrasi pelamar baru dan login multi-peran dengan session guard aman yang memisahkan hak akses Admin HR dan Pelamar.</li>
+    <li><strong>3. Portal Pelamar (User Portal):</strong> Memuat dashboard pelamar, katalog lowongan, formulir lamaran dengan unggah CV, visualisasi timeline status seleksi, jadwal interview, layanan keluhan, dan unduh LoA digital.</li>
+    <li><strong>4. Portal Admin HR (Executive Portal):</strong> Dilengkapi ringkasan metrik statistik real-time, manajemen formasi divisi, verifikasi berkas kandidat, penetapan jadwal wawancara, generator LoA, manajemen talent pool, dan respon tiket keluhan.</li>
+    <li><strong>5. Fitur Navigasi Window Drawer (Collapsible Sidebar):</strong> Panel navigasi samping yang dapat dikesampingkan (disembunyikan) dengan tombol minimize atau navbar, serta dapat dimunculkan kembali dengan transisi halus melalui floating tab di tepi layar atau shortcut keyboard <code>Ctrl + B</code>.</li>
+</ul>
+
+<h1>KESIMPULAN</h1>
+<ol>
+    <li><strong>Efisiensi dan Integrasi Menyeluruh:</strong> Pengembangan SIREKA berhasil mentransformasi proses rekrutmen manual pada PT Solusi Teknologi Nusantara menjadi sistem informasi terpadu yang terstruktur dengan basis data relasional ternormalisasi (3NF).</li>
+    <li><strong>Objektivitas Seleksi:</strong> Algoritma <em>Smart Matching Score</em> memberikan dasar pengambilan keputusan yang terukur bagi HR dalam mengidentifikasi kandidat yang paling sesuai dengan kebutuhan teknis posisi IT.</li>
+    <li><strong>Penerapan Nilai SDGs 8:</strong> Keterbukaan informasi melalui <em>Applicant Tracking System (ATS)</em>, layanan aduan keluhan, serta penerbitan LoA resmi mencerminkan komitmen terhadap rekrutmen yang adil, setara, dan profesional sesuai prinsip <em>SDGs 8 (Decent Work &amp; Economic Growth)</em>.</li>
+    <li><strong>Skalabilitas Masa Depan:</strong> Arsitektur sistem yang fleksibel memungkinkan pengembangan lanjutan, seperti integrasi parser CV otomatis berbasis AI dan integrasi WhatsApp Gateway API untuk notifikasi instan.</li>
+</ol>
+
+</body>
+</html>

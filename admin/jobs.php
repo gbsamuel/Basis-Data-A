@@ -97,6 +97,31 @@ if (isset($_GET['toggle_status']) && isset($_GET['id'])) {
     exit;
 }
 
+// Handle Quick Add New Skill to Master Catalog
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_quick_add_skill'])) {
+    $newSkillName = trim($_POST['quick_nama_skill'] ?? '');
+    $newSkillCat = trim($_POST['quick_category'] ?? 'General');
+    $redirectUrl = $_POST['redirect_url'] ?? (BASE_URL . '/admin/jobs.php');
+
+    if (!empty($newSkillName)) {
+        $stmtCheck = $pdo->prepare("SELECT id_skill FROM skill WHERE LOWER(TRIM(nama_skill)) = LOWER(?)");
+        $stmtCheck->execute([$newSkillName]);
+        $existing = $stmtCheck->fetchColumn();
+
+        if ($existing) {
+            setFlash('info', "Keahlian '{$newSkillName}' sudah terdaftar di katalog.");
+        } else {
+            $stmtAdd = $pdo->prepare("INSERT INTO skill (nama_skill, category) VALUES (?, ?)");
+            $stmtAdd->execute([$newSkillName, $newSkillCat]);
+            setFlash('success', "Keahlian baru '{$newSkillName}' berhasil ditambahkan ke katalog!");
+        }
+    } else {
+        setFlash('danger', 'Nama keahlian baru wajib diisi.');
+    }
+    header('Location: ' . $redirectUrl);
+    exit;
+}
+
 // Get lists
 $divisions = $pdo->query("
     SELECT id_division, nama_divisi 
@@ -263,11 +288,16 @@ require_once __DIR__ . '/../includes/header.php';
                         <!-- Required Skills Checklist for Junction Table JOB_SKILL -->
                         <div class="col-12">
                             <div class="p-3 bg-light rounded-3 border">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                                     <label class="form-label fw-bold mb-0 text-primary">
                                         <i class="bi bi-stars text-warning me-1"></i> Mapping Keahlian Wajib (Junction Table: JOB_SKILL)
                                     </label>
-                                    <small class="text-muted">Pilih keahlian yang menjadi acuan kalkulasi Match Score pelamar.</small>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-primary py-1 px-2.5 small fw-bold" data-bs-toggle="modal" data-bs-target="#quickAddSkillModal">
+                                            <i class="bi bi-plus-circle me-1"></i> Tambah Skill Baru
+                                        </button>
+                                        <small class="text-muted d-none d-md-inline">Pilih keahlian yang menjadi acuan kalkulasi Match Score pelamar.</small>
+                                    </div>
                                 </div>
                                 <div class="row g-2">
                                     <?php foreach ($allSkills as $s): ?>
@@ -360,4 +390,51 @@ require_once __DIR__ . '/../includes/header.php';
     </main>
 </div>
 
+<!-- Modal Quick Add Skill -->
+<div class="modal fade" id="quickAddSkillModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="<?= BASE_URL ?>/admin/jobs.php">
+                <input type="hidden" name="action_quick_add_skill" value="1">
+                <input type="hidden" name="redirect_url" value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle text-primary me-2"></i> Tambah Keahlian Baru ke Master</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nama Keahlian <span class="text-danger">*</span></label>
+                        <input type="text" name="quick_nama_skill" required class="form-control" placeholder="Contoh: Flutter, Next.js, Golang Microservices...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Kategori Keahlian <span class="text-danger">*</span></label>
+                        <select name="quick_category" required class="form-select">
+                            <option value="Backend Web">Backend Web</option>
+                            <option value="Frontend">Frontend</option>
+                            <option value="Mobile Development">Mobile Development</option>
+                            <option value="DevOps & Cloud">DevOps & Cloud</option>
+                            <option value="Data & AI">Data & AI</option>
+                            <option value="Database">Database</option>
+                            <option value="Security">Security</option>
+                            <option value="Quality Assurance">Quality Assurance</option>
+                            <option value="Design & Product">Design & Product</option>
+                            <option value="Management">Management</option>
+                            <option value="Soft Skills">Soft Skills</option>
+                            <option value="General" selected>General</option>
+                        </select>
+                    </div>
+                    <div class="small text-muted">
+                        Keahlian yang ditambahkan akan otomatis tersimpan ke tabel master <code>skill</code> dan langsung muncul pada checklist lowongan serta profil pelamar.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm fw-bold">Simpan ke Master Skill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
+

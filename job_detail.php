@@ -45,16 +45,19 @@ require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 ?>
 
-<div class="bg-corporate-blue py-5 text-white">
-    <div class="container py-3">
+<!-- Job Detail Hero with Dynamic Moving City Building Background -->
+<section class="hero-building-section hero-subpage text-white position-relative overflow-hidden">
+    <div class="hero-building-bg" aria-hidden="true"></div>
+    <div class="hero-building-overlay" aria-hidden="true"></div>
+    <div class="container hero-building-content">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-white text-primary"><?= htmlspecialchars($job['job_type']) ?></span>
+                    <span class="badge bg-white text-primary fw-bold shadow-sm"><?= htmlspecialchars($job['job_type']) ?></span>
                     <?php if ($job['status'] === 'Open'): ?>
-                        <span class="badge bg-success text-white"><i class="bi bi-record-circle me-1"></i>Lowongan Dibuka</span>
+                        <span class="badge bg-success text-white shadow-sm"><i class="bi bi-record-circle me-1"></i>Lowongan Dibuka</span>
                     <?php else: ?>
-                        <span class="badge bg-danger text-white"><i class="bi bi-lock-fill me-1"></i>Pendaftaran Ditutup</span>
+                        <span class="badge bg-danger text-white shadow-sm"><i class="bi bi-lock-fill me-1"></i>Pendaftaran Ditutup</span>
                     <?php endif; ?>
                 </div>
                 <h1 class="fw-bold text-white mb-1"><?= htmlspecialchars($job['nama_job']) ?></h1>
@@ -84,14 +87,14 @@ require_once __DIR__ . '/includes/navbar.php';
                         </a>
                     </div>
                 <?php else: ?>
-                    <a href="<?= BASE_URL ?>/user/apply.php?job_id=<?= $jobId ?>" class="btn btn-warning text-dark fw-bold px-4 py-2.5 fs-6 shadow">
-                        <i class="bi bi-send-check me-1"></i> Lamar Sekarang (Apply Now)
+                    <a href="<?= BASE_URL ?>/user/apply.php?job_id=<?= $jobId ?>" class="btn btn-warning text-dark fw-bold px-4 py-2.5 shadow">
+                        <i class="bi bi-send-fill me-1"></i> Lamar Posisi Ini
                     </a>
                 <?php endif; ?>
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <div class="container py-5">
     <?php renderFlash(); ?>

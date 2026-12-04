@@ -151,10 +151,13 @@ a:hover {
     color: #b91c1c;
 }
 
-/* Sidebar Layout */
+/* Sidebar Layout - Collapsible Window / Drawer System */
 .dashboard-layout {
     display: flex;
     min-height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow-x: hidden;
 }
 
 .sidebar {
@@ -164,18 +167,207 @@ a:hover {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    z-index: 1000;
+    z-index: 1040;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    transition: margin-left 0.32s cubic-bezier(0.4, 0, 0.2, 1), 
+                transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.32s ease;
 }
 
 .sidebar-brand {
-    padding: 1.5rem 1.25rem;
+    padding: 1.25rem 1.25rem;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
     font-size: 1.25rem;
     font-weight: 800;
     color: var(--primary-color);
     border-bottom: 1px solid var(--card-border);
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+/* Close / Dismiss button inside Sidebar header */
+.sidebar-dismiss-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--secondary-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sidebar-dismiss-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary-color);
+    border-color: var(--primary-border);
+    transform: translateX(-2px);
+}
+
+/* Collapsed state on Desktop */
+@media (min-width: 992px) {
+    body.sidebar-collapsed .sidebar {
+        margin-left: calc(-1 * var(--sidebar-width));
+        box-shadow: none;
+    }
+
+    body.sidebar-collapsed .sidebar-floating-toggle {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+    }
+}
+
+/* Offcanvas Drawer behavior on Mobile / Tablet (< 992px) */
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        margin-left: 0 !important;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.18);
+    }
+
+    body.sidebar-mobile-open .sidebar {
+        transform: translateX(0);
+    }
+
+    body.sidebar-mobile-open .sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* Mobile backdrop */
+.sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1030;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+/* Top Navbar & Toggle Buttons */
+#sidebarToggle,
+.sidebar-toggle-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: #ffffff;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 1.15rem;
+    padding: 0;
+}
+
+#sidebarToggle:hover,
+.sidebar-toggle-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary-color);
+    border-color: var(--primary-border);
+}
+
+/* Floating Quick Toggle on Left Screen Edge when collapsed */
+.sidebar-floating-toggle {
+    position: fixed;
+    top: 80px;
+    left: 0;
+    z-index: 1020;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--primary-color);
+    color: #ffffff;
+    border: none;
+    padding: 0.55rem 0.9rem 0.55rem 0.75rem;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    box-shadow: 2px 4px 15px rgba(30, 64, 175, 0.3);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-100%);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-floating-toggle:hover {
+    background: var(--primary-hover);
+    padding-left: 0.95rem;
+    box-shadow: 4px 6px 20px rgba(30, 64, 175, 0.4);
+}
+
+/* Clickable Sidebar User Profile Card */
+.sidebar-profile-card {
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+    border-left: 4px solid transparent;
+}
+
+.sidebar-profile-card:hover {
+    background-color: #f1f5f9 !important;
+    border-left-color: #cbd5e1;
+}
+
+.sidebar-profile-card .avatar-circle {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-profile-card:hover .avatar-circle {
+    transform: scale(1.06);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+}
+
+.sidebar-profile-card .profile-arrow {
+    opacity: 0.5;
+    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-profile-card:hover .profile-arrow {
+    opacity: 1;
+    transform: translateX(2px);
+    color: var(--primary-color) !important;
+}
+
+.sidebar-profile-card.active-profile {
+    background-color: #eff6ff !important;
+    border-left-color: var(--primary-color) !important;
+}
+
+.sidebar-profile-card.active-profile .profile-name {
+    color: var(--primary-color) !important;
+}
+
+.sidebar-profile-card.active-profile .profile-arrow {
+    opacity: 1;
+    color: var(--primary-color) !important;
 }
 
 .sidebar-nav {
@@ -225,6 +417,7 @@ a:hover {
     flex-direction: column;
     min-width: 0;
     background-color: var(--secondary-bg);
+    transition: all 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .top-navbar {
@@ -547,5 +740,338 @@ body.is-scrolled .top-navbar {
         transition: none !important;
     }
 }
+
+/* ==========================================================
+   Auth Glassmorphism Blur & Password Toggle System
+   ========================================================== */
+.auth-page-wrapper {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    background: radial-gradient(circle at 20% 25%, rgba(239, 246, 255, 0.9) 0%, rgba(248, 250, 252, 0.98) 100%);
+}
+
+.auth-bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+    animation: authBlobFloat 12s ease-in-out infinite alternate;
+}
+
+.auth-blob-primary {
+    width: 380px;
+    height: 380px;
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+    top: -40px;
+    left: 8%;
+}
+
+.auth-blob-purple {
+    width: 360px;
+    height: 360px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
+    bottom: -40px;
+    right: 8%;
+    animation-delay: -6s;
+}
+
+@keyframes authBlobFloat {
+    0% { transform: scale(1) translate(0, 0); }
+    50% { transform: scale(1.08) translate(25px, -15px); }
+    100% { transform: scale(0.95) translate(-15px, 20px); }
+}
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(20px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(226, 232, 240, 0.6) !important;
+    border-radius: 20px !important;
+    position: relative;
+    z-index: 2;
+}
+
+/* Glassmorphic generic card */
+.card-glass {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(20px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Password Toggle Button */
+.toggle-password {
+    border-color: #cbd5e1 !important;
+    background-color: #ffffff;
+    color: #64748b;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.85rem;
+    cursor: pointer;
+    z-index: 4;
+}
+
+.toggle-password:hover {
+    background-color: #f1f5f9 !important;
+    color: var(--primary-color) !important;
+}
+
+.toggle-password:focus {
+    box-shadow: none !important;
+    border-color: var(--primary-color) !important;
+}
+
+.input-group:focus-within .toggle-password {
+    border-color: #86b7fe !important;
+}
+
+/* ==========================================================
+   Ebolt-Style Glassmorphism Auth Page with Building Background
+   ========================================================== */
+.auth-ebolt-screen {
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: url('../img/building-bg.jpg') center center / cover no-repeat;
+    background-attachment: fixed;
+    padding: 2.5rem 1rem;
+    overflow-x: hidden;
+}
+
+.auth-ebolt-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(14, 38, 85, 0.74) 0%, rgba(8, 16, 36, 0.90) 100%);
+    backdrop-filter: blur(2.5px);
+    -webkit-backdrop-filter: blur(2.5px);
+    z-index: 1;
+}
+
+/* Arc decoration line matching reference image */
+.auth-ebolt-arc {
+    position: absolute;
+    width: 860px;
+    height: 860px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.auth-ebolt-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.6) inset !important;
+    padding: 2.75rem 2.25rem 2.25rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-ebolt-card-wide {
+    max-width: 680px !important;
+    padding: 2.75rem 2.5rem 2.25rem;
+}
+
+.auth-ebolt-card .form-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.35rem;
+}
+
+.auth-ebolt-control {
+    background: rgba(241, 245, 249, 0.88) !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    border-radius: 12px !important;
+    font-size: 0.9rem !important;
+    padding: 0.65rem 0.9rem !important;
+    transition: all 0.2s ease !important;
+}
+
+.auth-ebolt-control:focus {
+    background: #ffffff !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+}
+
+.auth-ebolt-icon-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(226, 232, 240, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem auto;
+}
+
+.auth-ebolt-input-group {
+    background: rgba(241, 245, 249, 0.88);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 14px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    transition: all 0.2s ease;
+}
+
+.auth-ebolt-input-group:focus-within {
+    background: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+}
+
+.auth-ebolt-input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    outline: none;
+    font-size: 0.93rem;
+    color: #0f172a;
+}
+
+.auth-ebolt-input::placeholder {
+    color: #94a3b8;
+}
+
+.auth-ebolt-toggle {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+}
+
+.auth-ebolt-toggle:hover {
+    color: #0f172a;
+}
+
+.auth-ebolt-btn {
+    background: #18181b;
+    color: #ffffff;
+    border-radius: 14px;
+    height: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    width: 100%;
+    border: none;
+    box-shadow: 0 10px 25px -5px rgba(24, 24, 27, 0.35);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.auth-ebolt-btn:hover {
+    background: #09090b;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -5px rgba(24, 24, 27, 0.45);
+}
+
+.auth-ebolt-brand {
+    position: absolute;
+    top: 1.5rem;
+    left: 2rem;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    color: #0f172a;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.auth-ebolt-brand:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
+    color: #1e40af;
+}
+
+.auth-ebolt-nav {
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ==========================================================
+   Hero Section with Dynamic Moving City Building Background
+   ========================================================== */
+.hero-building-section {
+    position: relative;
+    color: #ffffff;
+    padding: 6rem 0;
+    overflow: hidden;
+}
+
+.hero-building-section.hero-subpage {
+    padding: 3.75rem 0;
+}
+
+.hero-building-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: url('../img/hero-building.jpg') center center / cover no-repeat;
+    z-index: 0;
+}
+
+.hero-building-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(30, 58, 138, 0.76) 50%, rgba(15, 23, 42, 0.86) 100%);
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
+    z-index: 1;
+}
+
+.hero-building-content {
+    position: relative;
+    z-index: 2;
+}
+
+
+
 
 

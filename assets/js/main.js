@@ -3,16 +3,13 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Mobile Sidebar Toggle
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const sidebar = document.querySelector('.sidebar');
-    if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', function() {
-            sidebar.classList.toggle('d-none');
-        });
-    }
+    // 1. Sidebar Drawer & Window Toggle System (Desktop & Mobile)
+    initSidebarSystem();
 
-    // 2. Initialize Bootstrap Tooltips
+    // 2. Initialize Password Visibility Toggle System (Eye Icon)
+    initPasswordToggleSystem();
+
+    // 3. Initialize Bootstrap Tooltips
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
@@ -79,6 +76,7 @@ function initScrollAnimations() {
         } else {
             document.body.classList.remove('is-scrolled');
         }
+
 
         // Scroll Direction (Atas & Bawah)
         if (Math.abs(scrollTop - lastScrollTop) > 6) {
@@ -204,3 +202,200 @@ function confirmAction(message, formId) {
     }
     return false;
 }
+
+/**
+ * Sidebar Window / Drawer Collapse & Reveal System
+ * Mendukung buka/tutup samping (hide/slide out) untuk Admin & User
+ */
+function initSidebarSystem() {
+    const sidebar = document.querySelector('.sidebar');
+    const layout = document.querySelector('.dashboard-layout');
+    if (!sidebar || !layout) return;
+
+    // 1. Injeksi Backdrop Gelap untuk Tampilan Mobile
+    let backdrop = document.querySelector('.sidebar-backdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop';
+        document.body.appendChild(backdrop);
+    }
+
+    // 2. Injeksi Floating Toggle Button di pinggir layar (muncul saat sidebar disembunyikan)
+    let floatingToggle = document.getElementById('sidebarFloatingToggle');
+    if (!floatingToggle) {
+        floatingToggle = document.createElement('button');
+        floatingToggle.id = 'sidebarFloatingToggle';
+        floatingToggle.className = 'sidebar-floating-toggle';
+        floatingToggle.type = 'button';
+        floatingToggle.setAttribute('title', 'Buka Menu Samping (Sidebar)');
+        floatingToggle.setAttribute('aria-label', 'Buka Menu Samping');
+        floatingToggle.innerHTML = '<i class="bi bi-layout-sidebar-inset"></i> <span>Menu</span>';
+        document.body.appendChild(floatingToggle);
+    }
+
+    const isMobile = () => window.innerWidth < 992;
+    const STORAGE_KEY = 'sireka_sidebar_collapsed';
+
+    // Periksa status tersimpan di desktop (Local Storage)
+    if (!isMobile()) {
+        const isCollapsed = localStorage.getItem(STORAGE_KEY) === 'true';
+        if (isCollapsed) {
+            document.body.classList.add('sidebar-collapsed');
+        } else {
+            document.body.classList.remove('sidebar-collapsed');
+        }
+    }
+
+    // Fungsi Utama Buka & Tutup
+    function openSidebar() {
+        if (isMobile()) {
+            document.body.classList.add('sidebar-mobile-open');
+        } else {
+            document.body.classList.remove('sidebar-collapsed');
+            localStorage.setItem(STORAGE_KEY, 'false');
+        }
+        updateToggleState(true);
+    }
+
+    function closeSidebar() {
+        if (isMobile()) {
+            document.body.classList.remove('sidebar-mobile-open');
+        } else {
+            document.body.classList.add('sidebar-collapsed');
+            localStorage.setItem(STORAGE_KEY, 'true');
+        }
+        updateToggleState(false);
+    }
+
+    function toggleSidebar() {
+        if (isMobile()) {
+            if (document.body.classList.contains('sidebar-mobile-open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        } else {
+            if (document.body.classList.contains('sidebar-collapsed')) {
+                openSidebar();
+            } else {
+                closeSidebar();
+            }
+        }
+    }
+
+    function updateToggleState(isOpen) {
+        const toggles = document.querySelectorAll('#sidebarToggle, .sidebar-toggle-btn');
+        toggles.forEach(btn => {
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            btn.title = isOpen ? 'Sembunyikan Sidebar' : 'Tampilkan Sidebar';
+        });
+    }
+
+    // Event Listener untuk tombol di Navbar
+    document.querySelectorAll('#sidebarToggle, .sidebar-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleSidebar();
+        });
+    });
+
+    // Event Listener untuk tombol Kesampingkan (Close) di dalam Sidebar Header
+    document.querySelectorAll('#sidebarCloseBtn, .sidebar-dismiss-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeSidebar();
+        });
+    });
+
+    // Event Listener untuk floating button di sisi kiri layar
+    floatingToggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSidebar();
+    });
+
+    // Klik backdrop menutup sidebar di mobile
+    backdrop.addEventListener('click', function() {
+        closeSidebar();
+    });
+
+    // Keyboard Shortcuts: ESC untuk menutup, CTRL+B untuk toggle
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && document.body.classList.contains('sidebar-mobile-open')) {
+            closeSidebar();
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'b' || e.key === '[')) {
+            e.preventDefault();
+            toggleSidebar();
+        }
+    });
+
+    // Reset mobile open jika window di-resize ke desktop
+    window.addEventListener('resize', function() {
+        if (!isMobile() && document.body.classList.contains('sidebar-mobile-open')) {
+            document.body.classList.remove('sidebar-mobile-open');
+        }
+    });
+
+    // Sinkronisasi status tombol saat startup
+    const isCurrentlyOpen = isMobile()
+        ? document.body.classList.contains('sidebar-mobile-open')
+        : !document.body.classList.contains('sidebar-collapsed');
+    updateToggleState(isCurrentlyOpen);
+}
+
+/**
+ * Toggle Password Visibility System (Eye Icon)
+ */
+function initPasswordToggleSystem() {
+    document.addEventListener('click', function(e) {
+        const toggleBtn = e.target.closest('.toggle-password');
+        if (!toggleBtn) return;
+
+        e.preventDefault();
+
+        // 1. Target input via data-target selector
+        let input = null;
+        if (toggleBtn.dataset.target) {
+            input = document.querySelector(toggleBtn.dataset.target);
+        }
+
+        // 2. Target input within the same input-group
+        if (!input) {
+            const inputGroup = toggleBtn.closest('.input-group');
+            if (inputGroup) {
+                input = inputGroup.querySelector('input[type="password"], input[type="text"]');
+            }
+        }
+
+        if (!input) return;
+
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+
+        // 3. Update Icon & Accessibility labels
+        const icon = toggleBtn.querySelector('i');
+        if (icon) {
+            if (isPassword) {
+                icon.className = 'bi bi-eye-slash text-primary';
+                toggleBtn.setAttribute('title', 'Sembunyikan kata sandi');
+                toggleBtn.setAttribute('aria-label', 'Sembunyikan kata sandi');
+            } else {
+                icon.className = 'bi bi-eye text-muted';
+                toggleBtn.setAttribute('title', 'Lihat kata sandi');
+                toggleBtn.setAttribute('aria-label', 'Lihat kata sandi');
+            }
+        }
+
+        // 4. Focus with cursor at end of input
+        input.focus();
+        if (input.value) {
+            const len = input.value.length;
+            input.setSelectionRange(len, len);
+        }
+    });
+}
+
+

@@ -10,84 +10,113 @@ if (isLoggedIn()) {
     exit;
 }
 
-$pageTitle = 'Login Portal - SIREKA';
+$pageTitle = 'Sign in - SIREKA IT Recruitment';
 $redirect = $_GET['redirect'] ?? '';
+$hideFooter = true;
 
 require_once __DIR__ . '/../includes/header.php';
-require_once __DIR__ . '/../includes/navbar.php';
 ?>
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card-custom p-4 p-md-5 border-0 shadow-sm">
-                <div class="text-center mb-4">
-                    <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-2 px-3 mb-2 shadow-sm">
-                        <i class="bi bi-shield-lock-fill fs-3"></i>
-                    </div>
-                    <h3 class="fw-bold mb-1">Masuk ke SIREKA</h3>
-                    <p class="text-muted small">Portal Rekrutmen Terpadu & Pengelolaan Kandidat</p>
-                </div>
+<div class="auth-ebolt-screen">
+    <!-- Semi-transparent overlay with soft ambient blur over building image -->
+    <div class="auth-ebolt-overlay" aria-hidden="true"></div>
 
-                <?php renderFlash(); ?>
+    <!-- Arc decorative line matching reference design -->
+    <div class="auth-ebolt-arc" aria-hidden="true"></div>
 
-                <form method="POST" action="<?= BASE_URL ?>/auth/process_login.php">
-                    <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+    <!-- Top Left Brand Badge (Like Ebolt in reference) -->
+    <a href="<?= BASE_URL ?>/" class="auth-ebolt-brand" title="Kembali ke Beranda">
+        <i class="bi bi-briefcase-fill text-primary fs-5"></i>
+        <span>SIREKA</span>
+    </a>
 
-                    <div class="mb-3">
-                        <label for="email" class="form-label small fw-semibold">Alamat Email</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
-                            <input type="email" class="form-control" id="email" name="email" required placeholder="nama@email.com">
-                        </div>
-                    </div>
+    <!-- Top Right Quick Links -->
+    <div class="auth-ebolt-nav">
+        <a href="<?= BASE_URL ?>/jobs.php" class="btn btn-sm btn-light rounded-pill border shadow-sm px-3 fw-medium">
+            <i class="bi bi-search me-1"></i> Lowongan
+        </a>
+        <a href="<?= BASE_URL ?>/auth/register.php" class="btn btn-sm btn-dark rounded-pill shadow-sm px-3 fw-medium">
+            Daftar Akun
+        </a>
+    </div>
 
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="password" class="form-label small fw-semibold mb-0">Kata Sandi</label>
-                            <a href="#" class="small text-muted" data-bs-toggle="modal" data-bs-target="#forgotModal">Lupa Sandi?</a>
-                        </div>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white"><i class="bi bi-key"></i></span>
-                            <input type="password" class="form-control" id="password" name="password" required placeholder="••••••••">
-                        </div>
-                    </div>
-
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="remember" name="remember">
-                        <label class="form-check-label small text-muted" for="remember">
-                            Ingat saya di perangkat ini
-                        </label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold mb-3 shadow-sm">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Sekarang
-                    </button>
-
-                    <div class="text-center small text-muted">
-                        Belum memiliki akun pelamar? 
-                        <a href="<?= BASE_URL ?>/auth/register.php" class="fw-bold text-primary">Daftar Akun Baru</a>
-                    </div>
-                </form>
-            </div>
+    <!-- Center Floating Glassmorphism Card -->
+    <div class="auth-ebolt-card">
+        <!-- Floating square icon box (matching reference [->] icon) -->
+        <div class="auth-ebolt-icon-box">
+            <i class="bi bi-box-arrow-in-right fs-4 text-dark"></i>
         </div>
+
+        <h3 class="fw-bolder mb-1 text-center text-dark" style="letter-spacing: -0.02em;">Sign in with email</h3>
+        <p class="text-muted small text-center mb-4 px-1" style="line-height: 1.45;">
+            Portal Rekrutmen Terpadu & Pengelolaan Kandidat IT Nusantara
+        </p>
+
+        <?php renderFlash(); ?>
+
+        <form method="POST" action="<?= BASE_URL ?>/auth/process_login.php">
+            <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+
+            <!-- Email Input -->
+            <div class="mb-3">
+                <div class="auth-ebolt-input-group">
+                    <i class="bi bi-envelope text-muted me-2 fs-6"></i>
+                    <input type="email" class="auth-ebolt-input" id="email" name="email" required placeholder="Email" autocomplete="email">
+                </div>
+            </div>
+
+            <!-- Password Input with Toggle Eye Icon -->
+            <div class="mb-2">
+                <div class="auth-ebolt-input-group">
+                    <i class="bi bi-lock text-muted me-2 fs-6"></i>
+                    <input type="password" class="auth-ebolt-input" id="password" name="password" required placeholder="Password" autocomplete="current-password">
+                    <button type="button" class="auth-ebolt-toggle toggle-password" data-target="#password" title="Lihat/Sembunyikan kata sandi" aria-label="Lihat kata sandi">
+                        <i class="bi bi-eye-slash text-muted fs-6"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Forgot Password Link -->
+            <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+                <div class="form-check mb-0">
+                    <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                    <label class="form-check-label text-muted" for="remember" style="font-size: 0.8rem;">
+                        Ingat saya
+                    </label>
+                </div>
+                <a href="#" class="small text-muted text-decoration-none fw-medium" data-bs-toggle="modal" data-bs-target="#forgotModal">
+                    Forgot password?
+                </a>
+            </div>
+
+            <!-- Submit Button (Dark rounded button matching "Get Started") -->
+            <button type="submit" class="auth-ebolt-btn mb-3">
+                Get Started
+            </button>
+
+            <!-- Bottom Register Link -->
+            <div class="text-center mt-3 pt-2">
+                <span class="small text-muted">Belum memiliki akun pelamar? </span>
+                <a href="<?= BASE_URL ?>/auth/register.php" class="small fw-bold text-dark text-decoration-underline">Daftar Akun Baru</a>
+            </div>
+        </form>
     </div>
 </div>
 
 <!-- Modal Forgot Password -->
 <div class="modal fade" id="forgotModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold"><i class="bi bi-question-circle me-1"></i> Lupa Kata Sandi?</h5>
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-question-circle text-primary me-2"></i> Lupa Kata Sandi?</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body small text-muted">
+            <div class="modal-body small text-muted py-3">
                 <p>Untuk kebutuhan presentasi tugas Basis Data, seluruh akun pelamar demo menggunakan password <code>user123</code> dan akun admin menggunakan <code>admin123</code>.</p>
-                <p class="mb-0">Jika Anda baru saja mendaftar, silakan gunakan kata sandi yang Anda tentukan pada form registrasi.</p>
+                <p class="mb-0">Jika Anda baru mendaftar, silakan gunakan kata sandi yang Anda tentukan pada formulir pendaftaran.</p>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>

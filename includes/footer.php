@@ -4,6 +4,7 @@ if (!defined('BASE_URL')) {
 }
 ?>
     <!-- Global Footer (Only shown on non-dashboard or public pages if not inside dashboard-layout) -->
+    <?php if (empty($hideFooter)): ?>
     <footer class="bg-white border-top py-4 mt-auto">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
@@ -18,6 +19,7 @@ if (!defined('BASE_URL')) {
             </div>
         </div>
     </footer>
+    <?php endif; ?>
 
 
     <!-- Bootstrap 5 Bundle with Popper JS -->

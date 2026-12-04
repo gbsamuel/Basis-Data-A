@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  body { margin:0; background:#fff; font-family: Arial, Helvetica, sans-serif; color:#111; }
+  .canvas { position:relative; width:1000px; height:650px; }
+  svg { position:absolute; left:0; top:0; }
+  .box { position:absolute; border:1.5px solid #1f2a44; border-radius:4px; background:#fff; overflow:hidden; }
+  .hd { height:30px; line-height:30px; padding:0 10px; font-weight:bold; font-size:14px; background:#e8ecf4; border-bottom:1.5px solid #1f2a44; }
+  .fact .hd { background:#1f2a44; color:#fff; }
+  .rows { padding:5px 0; }
+  .r { height:22px; line-height:22px; padding:0 10px; font-size:13.5px; display:flex; justify-content:space-between; }
+  .k { font-size:11px; color:#666; font-weight:bold; }
+  .pk { font-weight:bold; }
+  .new { color:#1b7a3a; font-weight:bold; }
+  .ms { font-weight:bold; }
+  .ax { color:#1d4ed8; font-weight:bold; }
+  .cap { position:absolute; left:0; width:1000px; top:545px; text-align:center; font-family:"Times New Roman", Times, serif; font-size:17px; }
+  .legend { position:absolute; left:370px; top:378px; width:262px; font-size:12px; color:#444; line-height:1.5; }
+  .lbl { font-size:12px; fill:#333; font-weight:bold; }
+</style></head><body><div class="canvas">
+<svg width="1000" height="650">
+  <g fill="none" stroke="#1f2a44" stroke-width="1.5">
+    <polyline points="270,76 310,76 310,256 370,256"/>
+    <polyline points="270,426 335,426 335,278 370,278"/>
+    <polyline points="632,300 730,300"/>
+  </g>
+  <text class="lbl" x="276" y="70">1</text><text class="lbl" x="356" y="250">N</text>
+  <text class="lbl" x="276" y="420">1</text><text class="lbl" x="356" y="272">N</text>
+  <text class="lbl" x="718" y="294">1</text><text class="lbl" x="637" y="294">N</text>
+</svg>
+
+<div class="box" style="left:40px;top:30px;width:230px">
+  <div class="hd">DIM_TIME</div>
+  <div class="rows">
+    <div class="r"><span class="pk">sk_time</span><span class="k">PK</span></div>
+    <div class="r"><span>tanggal</span></div>
+    <div class="r"><span class="ax">kuartal</span><span class="k">Z</span></div>
+    <div class="r"><span>tahun</span></div>
+  </div>
+</div>
+
+<div class="box" style="left:40px;top:380px;width:230px">
+  <div class="hd">DIM_PELAMAR</div>
+  <div class="rows">
+    <div class="r"><span class="pk">sk_pelamar</span><span class="k">PK</span></div>
+    <div class="r"><span>nik</span></div>
+    <div class="r"><span class="ax">nama</span><span class="k">Y</span></div>
+    <div class="r"><span class="new">skill_dimiliki</span></div>  </div>
+</div>
+
+<div class="box" style="left:730px;top:254px;width:230px">
+  <div class="hd">DIM_JOB</div>
+  <div class="rows">
+    <div class="r"><span class="pk">sk_job</span><span class="k">PK</span></div>
+    <div class="r"><span>id_job</span></div>
+    <div class="r"><span class="ax">nama_job</span><span class="k">X</span></div>
+    <div class="r"><span class="new">nama_divisi</span></div>
+    <div class="r"><span class="new">skill</span></div>
+  </div>
+</div>
+
+<div class="box fact" style="left:370px;top:210px;width:262px">
+  <div class="hd">FACT_TALENT_POOL</div>
+  <div class="rows">
+    <div class="r"><span>sk_time</span><span class="k">FK</span></div>
+    <div class="r"><span>sk_pelamar</span><span class="k">FK</span></div>
+    <div class="r"><span>sk_job</span><span class="k">FK</span></div>
+    <div class="r"><span class="ms">jumlah_skill_cocok</span><span class="k">SUM</span></div>
+    <div class="r"><span class="ms">persen_kecocokan</span><span class="k">AVG</span></div>
+  </div>
+</div>
+
+<div class="legend">
+  <span style="color:#1d4ed8;font-weight:bold">Biru</span> = sumbu kubus (X, Y, Z)<br>
+  <span style="color:#1b7a3a;font-weight:bold">Hijau</span> = atribut skill untuk DW 2<br>
+  Grain: 1 kandidat × 1 lowongan Open<br>
+  PK fakta = sk_pelamar + sk_job
+</div>
+
+<div class="cap">Gambar 2. Desain Star Schema Data Warehouse Talent Pool dan Kecocokan Skill</div>
+</div></body></html>

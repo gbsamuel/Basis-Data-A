@@ -2,15 +2,20 @@
 $activeSidebar = $activeSidebar ?? 'dashboard';
 $user = currentUser();
 ?>
-<aside class="sidebar">
-    <div class="sidebar-brand">
-        <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-1 px-2">
-            <i class="bi bi-shield-lock-fill fs-5"></i>
+<aside class="sidebar" id="mainSidebar">
+    <div class="sidebar-brand d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-1 px-2">
+                <i class="bi bi-shield-lock-fill fs-5"></i>
+            </div>
+            <div class="d-flex flex-column">
+                <span class="fs-5 leading-tight">SIREKA</span>
+                <small class="text-muted fw-normal fs-7" style="font-size:0.75rem;">HR & Admin Portal</small>
+            </div>
         </div>
-        <div class="d-flex flex-column">
-            <span class="fs-5 leading-tight">SIREKA</span>
-            <small class="text-muted fw-normal fs-7" style="font-size:0.75rem;">HR & Admin Portal</small>
-        </div>
+        <button type="button" class="sidebar-dismiss-btn" id="sidebarCloseBtn" title="Kesampingkan Menu (Hide)">
+            <i class="bi bi-chevron-left"></i>
+        </button>
     </div>
 
     <div class="p-3 border-bottom bg-light d-flex align-items-center gap-2">
@@ -46,6 +51,12 @@ $user = currentUser();
             <a href="<?= BASE_URL ?>/admin/jobs.php" class="sidebar-link <?= $activeSidebar === 'jobs' ? 'active' : '' ?>">
                 <i class="bi bi-briefcase"></i>
                 <span>Lowongan Kerja</span>
+            </a>
+        </li>
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>/admin/skills.php" class="sidebar-link <?= $activeSidebar === 'skills' ? 'active' : '' ?>">
+                <i class="bi bi-stars"></i>
+                <span>Master Keahlian</span>
             </a>
         </li>
         <li class="sidebar-item">
@@ -88,6 +99,12 @@ $user = currentUser();
             <a href="<?= BASE_URL ?>/admin/reports.php" class="sidebar-link <?= $activeSidebar === 'reports' ? 'active' : '' ?>">
                 <i class="bi bi-bar-chart-line"></i>
                 <span>Laporan & Statistik</span>
+            </a>
+        </li>
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>/admin/olap_dashboard.php" class="sidebar-link <?= $activeSidebar === 'olap' ? 'active' : '' ?>">
+                <i class="bi bi-grid-3x3-gap"></i>
+                <span>Analisis OLAP (DW)</span>
             </a>
         </li>
         <li class="sidebar-item">

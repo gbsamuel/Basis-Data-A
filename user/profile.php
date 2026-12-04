@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_profile
     }
 }
 
-// Handle Add Skill
+// Handle Add Skill from Company Catalog (Master managed by Admin)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_add_skill'])) {
     $skillId = (int)($_POST['id_skill'] ?? 0);
     $level = trim($_POST['level'] ?? 'Intermediate');
@@ -51,7 +51,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_add_skill'])) 
         if ($stmtCheck->fetchColumn() == 0) {
             $stmtInsert = $pdo->prepare("INSERT INTO user_skill (nik, id_skill, level) VALUES (?, ?, ?)");
             $stmtInsert->execute([$nik, $skillId, $level]);
-            setFlash('success', 'Keahlian baru berhasil ditambahkan.');
+            setFlash('success', 'Keahlian berhasil ditambahkan ke profil Anda.');
+        } else {
+            setFlash('warning', 'Keahlian tersebut sudah terdaftar pada profil Anda.');
+        }
+    } else {
+        setFlash('danger', 'Silakan pilih keahlian dari katalog master yang tersedia.');
+    }
+
+    if ($skillId > 0) {
+        $stmtCheck = $pdo->prepare("SELECT COUNT(*) FROM user_skill WHERE nik = ? AND id_skill = ?");
+        $stmtCheck->execute([$nik, $skillId]);
+        if ($stmtCheck->fetchColumn() == 0) {
+            $stmtInsert = $pdo->prepare("INSERT INTO user_skill (nik, id_skill, level) VALUES (?, ?, ?)");
+            $stmtInsert->execute([$nik, $skillId, $level]);
+            setFlash('success', 'Keahlian baru berhasil ditambahkan ke profil Anda.');
         } else {
             setFlash('warning', 'Keahlian tersebut sudah terdaftar pada profil Anda.');
         }
@@ -206,15 +220,30 @@ require_once __DIR__ . '/../includes/header.php';
                             <input type="hidden" name="action_change_password" value="1">
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Kata Sandi Saat Ini</label>
-                                <input type="password" name="old_password" required class="form-control" placeholder="••••••••">
+                                <div class="input-group">
+                                    <input type="password" id="old_password" name="old_password" required class="form-control border-end-0" placeholder="••••••••">
+                                    <button class="btn btn-outline-secondary toggle-password bg-white border-start-0 text-muted" type="button" data-target="#old_password" title="Lihat kata sandi" aria-label="Lihat kata sandi">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Kata Sandi Baru</label>
-                                <input type="password" name="new_password" minlength="6" required class="form-control" placeholder="Min. 6 karakter">
+                                <div class="input-group">
+                                    <input type="password" id="new_password" name="new_password" minlength="6" required class="form-control border-end-0" placeholder="Min. 6 karakter">
+                                    <button class="btn btn-outline-secondary toggle-password bg-white border-start-0 text-muted" type="button" data-target="#new_password" title="Lihat kata sandi" aria-label="Lihat kata sandi">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label small fw-semibold">Ulangi Sandi Baru</label>
-                                <input type="password" name="confirm_password" minlength="6" required class="form-control" placeholder="Konfirmasi">
+                                <div class="input-group">
+                                    <input type="password" id="confirm_password" name="confirm_password" minlength="6" required class="form-control border-end-0" placeholder="Konfirmasi">
+                                    <button class="btn btn-outline-secondary toggle-password bg-white border-start-0 text-muted" type="button" data-target="#confirm_password" title="Lihat kata sandi" aria-label="Lihat kata sandi">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-12 text-end">
                                 <button type="submit" class="btn btn-outline-primary px-3">Update Kata Sandi</button>
@@ -237,36 +266,43 @@ require_once __DIR__ . '/../includes/header.php';
                             Keahlian ini digunakan oleh sistem SIREKA untuk menghitung <strong>Match Score</strong> secara instan terhadap setiap lowongan.
                         </p>
 
-                        <!-- Add Skill Form -->
-                        <form method="POST" action="<?= BASE_URL ?>/user/profile.php" class="p-3 bg-light rounded-3 border mb-3">
-                            <input type="hidden" name="action_add_skill" value="1">
-                            <div class="fw-semibold small mb-2 text-dark">Tambah Keahlian Baru:</div>
-                            <div class="row g-2">
-                                <div class="col-7">
-                                    <select name="id_skill" class="form-select form-select-sm" required>
-                                        <option value="">Pilih Keahlian...</option>
-                                        <?php foreach ($availableSkills as $as): ?>
-                                            <option value="<?= $as['id_skill'] ?>">
-                                                <?= htmlspecialchars($as['nama_skill']) ?> (<?= htmlspecialchars($as['category']) ?>)
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
+                        <!-- Add Skill Form (Catalog Only) -->
+                        <div class="p-3 bg-light rounded-3 border mb-3">
+                            <form method="POST" action="<?= BASE_URL ?>/user/profile.php">
+                                <input type="hidden" name="action_add_skill" value="1">
+                                <div class="fw-semibold small mb-2 text-dark">
+                                    <i class="bi bi-bookmark-plus me-1 text-primary"></i> Pilih Keahlian dari Katalog:
                                 </div>
-                                <div class="col-5">
-                                    <select name="level" class="form-select form-select-sm">
-                                        <option value="Beginner">Beginner</option>
-                                        <option value="Intermediate" selected>Intermediate</option>
-                                        <option value="Advanced">Advanced</option>
-                                        <option value="Expert">Expert</option>
-                                    </select>
+                                <div class="row g-2">
+                                    <div class="col-7">
+                                        <select name="id_skill" class="form-select form-select-sm" required>
+                                            <option value="">Pilih Keahlian...</option>
+                                            <?php foreach ($availableSkills as $as): ?>
+                                                <option value="<?= $as['id_skill'] ?>">
+                                                    <?= htmlspecialchars($as['nama_skill']) ?> (<?= htmlspecialchars($as['category']) ?>)
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-5">
+                                        <select name="level" class="form-select form-select-sm">
+                                            <option value="Beginner">Beginner</option>
+                                            <option value="Intermediate" selected>Intermediate</option>
+                                            <option value="Advanced">Advanced</option>
+                                            <option value="Expert">Expert</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">
+                                            <i class="bi bi-plus-circle me-1"></i> Tambahkan ke Profil
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="col-12 mt-2">
-                                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">
-                                        <i class="bi bi-plus-circle me-1"></i> Tambahkan Skill
-                                    </button>
-                                </div>
+                            </form>
+                            <div class="text-muted text-center mt-2" style="font-size: 0.73rem;">
+                                <i class="bi bi-shield-check text-success me-1"></i> Master keahlian distandarisasi terpusat oleh Admin Perusahaan
                             </div>
-                        </form>
+                        </div>
 
                         <!-- List of User Skills -->
                         <div class="d-flex flex-column gap-2">

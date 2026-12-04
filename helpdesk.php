@@ -12,12 +12,18 @@ require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
 ?>
 
-<div class="bg-corporate-blue py-5 text-white">
-    <div class="container py-3">
+<!-- Hero Section with Dynamic Moving City Building Background -->
+<section class="hero-building-section hero-subpage text-white position-relative overflow-hidden">
+    <div class="hero-building-bg" aria-hidden="true"></div>
+    <div class="hero-building-overlay" aria-hidden="true"></div>
+    <div class="container hero-building-content">
+        <span class="badge bg-white text-primary mb-2 px-3 py-2 rounded-pill fw-bold shadow-sm animate-soft-float">
+            <i class="bi bi-headset me-1"></i> Support & Guidance
+        </span>
         <h1 class="fw-bold text-white mb-2">Pusat Bantuan & Helpdesk</h1>
-        <p class="text-light opacity-90 mb-0">Tim rekrutmen SIREKA siap membantu kendala teknis dan pertanyaan seputar proses seleksi.</p>
+        <p class="text-light opacity-90 mb-0 fs-5">Tim rekrutmen SIREKA siap membantu kendala teknis dan pertanyaan seputar proses seleksi.</p>
     </div>
-</div>
+</section>
 
 <div class="container py-5">
     <div class="row g-4">

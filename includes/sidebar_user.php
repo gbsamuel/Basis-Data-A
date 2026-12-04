@@ -2,26 +2,36 @@
 $activeSidebar = $activeSidebar ?? 'dashboard';
 $user = currentUser();
 ?>
-<aside class="sidebar">
-    <div class="sidebar-brand">
-        <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-1 px-2">
-            <i class="bi bi-briefcase-fill fs-5"></i>
+<aside class="sidebar" id="mainSidebar">
+    <div class="sidebar-brand d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-1 px-2">
+                <i class="bi bi-briefcase-fill fs-5"></i>
+            </div>
+            <div class="d-flex flex-column">
+                <span class="fs-5 leading-tight">SIREKA</span>
+                <small class="text-muted fw-normal fs-7" style="font-size:0.75rem;">Portal Pelamar</small>
+            </div>
         </div>
-        <div class="d-flex flex-column">
-            <span class="fs-5 leading-tight">SIREKA</span>
-            <small class="text-muted fw-normal fs-7" style="font-size:0.75rem;">Portal Pelamar</small>
-        </div>
+        <button type="button" class="sidebar-dismiss-btn" id="sidebarCloseBtn" title="Kesampingkan Menu (Hide)">
+            <i class="bi bi-chevron-left"></i>
+        </button>
     </div>
 
-    <div class="p-3 border-bottom bg-light d-flex align-items-center gap-2">
-        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
-            <?= strtoupper(substr($user['nama'] ?? 'U', 0, 1)) ?>
+    <a href="<?= BASE_URL ?>/user/profile.php" class="p-3 border-bottom bg-light d-flex align-items-center justify-content-between gap-2 text-decoration-none sidebar-profile-card <?= $activeSidebar === 'profile' ? 'active-profile' : '' ?>" title="Buka Profil & Keahlian">
+        <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold avatar-circle flex-shrink-0" style="width: 38px; height: 38px;">
+                <?= strtoupper(substr($user['nama'] ?? 'U', 0, 1)) ?>
+            </div>
+            <div class="overflow-hidden">
+                <div class="fw-bold text-truncate text-dark profile-name" style="font-size: 0.88rem;"><?= htmlspecialchars($user['nama'] ?? 'Pelamar') ?></div>
+                <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;"><?= htmlspecialchars($user['email'] ?? '') ?></small>
+            </div>
         </div>
-        <div class="overflow-hidden">
-            <div class="fw-bold text-truncate" style="font-size: 0.88rem;"><?= htmlspecialchars($user['nama'] ?? 'Pelamar') ?></div>
-            <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;"><?= htmlspecialchars($user['email'] ?? '') ?></small>
+        <div class="d-flex align-items-center text-muted profile-arrow">
+            <i class="bi bi-chevron-right small"></i>
         </div>
-    </div>
+    </a>
 
     <ul class="sidebar-nav">
         <li class="sidebar-item">
@@ -46,12 +56,6 @@ $user = currentUser();
             <a href="<?= BASE_URL ?>/user/interview.php" class="sidebar-link <?= $activeSidebar === 'interview' ? 'active' : '' ?>">
                 <i class="bi bi-camera-video"></i>
                 <span>Jadwal Interview</span>
-            </a>
-        </li>
-        <li class="sidebar-item">
-            <a href="<?= BASE_URL ?>/user/profile.php" class="sidebar-link <?= $activeSidebar === 'profile' ? 'active' : '' ?>">
-                <i class="bi bi-person-badge"></i>
-                <span>Profil & Keahlian</span>
             </a>
         </li>
         <li class="sidebar-item">

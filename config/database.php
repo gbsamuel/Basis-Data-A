@@ -16,6 +16,7 @@ if (!empty(getenv('RAILWAY_ENVIRONMENT')) || !empty(getenv('VERCEL')) || !empty(
     define('DB_USER', getenv('DB_USER') ?: '3QykrhkWC6SQyZr.root');
     define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '<PASSWORD>');
     define('DB_PORT', getenv('DB_PORT') ?: '4000');
+    define('DB_SSL', true);
 } else {
     // Local XAMPP
     define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
@@ -23,6 +24,7 @@ if (!empty(getenv('RAILWAY_ENVIRONMENT')) || !empty(getenv('VERCEL')) || !empty(
     define('DB_USER', getenv('DB_USER') ?: 'root');
     define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
     define('DB_PORT', getenv('DB_PORT') ?: '3306');
+    define('DB_SSL', getenv('DB_SSL') !== false ? filter_var(getenv('DB_SSL'), FILTER_VALIDATE_BOOLEAN) : (strpos(DB_HOST, 'tidbcloud.com') !== false));
 }
 
 // Base URL helper
@@ -68,15 +70,17 @@ function getDB() {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ];
-            if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
-                $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
-            } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
-                $options[PDO::MYSQL_ATTR_SSL_CA] = true;
-            }
-            if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
-                $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
-            } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            if (defined('DB_SSL') && DB_SSL) {
+                if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
+                    $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
+                } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                    $options[PDO::MYSQL_ATTR_SSL_CA] = true;
+                }
+                if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                }
             }
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (Throwable $e) {
@@ -86,6 +90,43 @@ function getDB() {
                 . "<p>Mencoba terhubung ke: <code>" . htmlspecialchars(DB_HOST) . ":" . htmlspecialchars(DB_PORT) . "</code> (Database: <code>" . htmlspecialchars(DB_NAME) . "</code>)</p>"
                 . "<p><strong>Detail Pesan:</strong> " . htmlspecialchars($e->getMessage()) . "</p>"
                 . "</div>");
+        }
+    }
+    return $pdo;
+}
+
+/**
+ * Get PDO Database Connection for the Data Warehouse (sireka_dw)
+ * Returns null instead of throwing, so pages can show a friendly
+ * "ETL belum dijalankan" message instead of crashing.
+ */
+function getDWDB() {
+    static $pdo = null;
+    static $tried = false;
+    if ($pdo === null && !$tried) {
+        $tried = true;
+        try {
+            $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=sireka_dw;charset=utf8mb4";
+            $options = [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES   => false,
+            ];
+            if (defined('DB_SSL') && DB_SSL) {
+                if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
+                    $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
+                } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                    $options[PDO::MYSQL_ATTR_SSL_CA] = true;
+                }
+                if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                }
+            }
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+        } catch (Throwable $e) {
+            $pdo = null;
         }
     }
     return $pdo;
