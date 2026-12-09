@@ -289,12 +289,15 @@ require_once __DIR__ . '/../includes/header.php';
     .tab-content .reveal-item, .tab-content .reveal-item * { opacity:1 !important; transform:none !important; }
     .olap-tabs .nav-link { color:#64748b; font-weight:600; }
     .olap-tabs .nav-link.active { color:#0f172a; }
-    .pivot-table th, .pivot-table td { text-align:center; font-size:.85rem; font-variant-numeric:tabular-nums; color:#0f172a; }
+    .pivot-table th, .pivot-table td { text-align:center; font-size:.85rem; font-variant-numeric:tabular-nums; }
+    .pivot-table td, .heat-table td { color:#0f172a; }
     .pivot-table th:first-child, .pivot-table td:first-child { text-align:left; }
     .cube-table tr.subtotal td { background:#f1f5f9; font-weight:700; }
-    .heat-table th, .heat-table td { font-size:.78rem; text-align:center; vertical-align:middle; white-space:nowrap; color:#0f172a; }
+    .heat-table th, .heat-table td { font-size:.78rem; text-align:center; vertical-align:middle; white-space:nowrap; }
     .heat-table th.job-col { white-space:normal; min-width:96px; }
-    .heat-table td:first-child, .heat-table th:first-child { text-align:left; position:sticky; left:0; background:#fff; z-index:1; }
+    .heat-table td:first-child, .heat-table th:first-child { text-align:left; position:sticky; left:0; z-index:1; }
+    .heat-table td:first-child { background:#fff; }
+    .heat-table th:first-child { background:var(--primary-color); }
     .olap-label { font-size:.85rem; font-weight:600; margin-bottom:.5rem; }
     .olap-intro { color:#64748b; font-size:.875rem; margin-bottom:1rem; max-width:75ch; }
     .olap-axes { display:flex; flex-wrap:wrap; gap:.5rem 2rem; margin:0 0 1.5rem; padding:.75rem 1rem; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; }
