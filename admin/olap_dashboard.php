@@ -301,6 +301,11 @@ require_once __DIR__ . '/../includes/header.php';
     .mini-stat .value { font-size:1.5rem; font-weight:700; color:#0f172a; font-variant-numeric:tabular-nums; }
     .filter-bar label { font-size:.72rem; font-weight:600; color:#64748b; margin-bottom:.15rem; }
     .saran-list { margin:0; padding-left:1.1rem; }
+    .donut-box { position:relative; width:104px; height:104px; flex:none; }
+    .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+    .donut-center .pct { font-weight:700; font-size:1rem; color:#0f172a; line-height:1.1; }
+    .donut-center .cap { font-size:.68rem; color:#64748b; }
+    .legend-dot { width:10px; height:10px; border-radius:50%; flex:none; }
     .saran-list li { margin-bottom:.25rem; }
 </style>
 
@@ -373,31 +378,42 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
             </form>
 
+            <?php
+            $kandidatSiap = count(array_filter($best, fn($r) => $r['persen_kecocokan'] >= 50));
+            $ringkasan = [
+                ['id' => 'donutLamaran', 'judul' => 'Lamaran Masuk', 'total' => $totalLamaran, 'satuan' => 'lamaran', 'tengah' => 'diterima',
+                 'bagian' => [['Diterima', $totalDiterima, '#1e40af'], ['Tidak diterima', $totalLamaran - $totalDiterima, '#bfdbfe']]],
+                ['id' => 'donutTalent', 'judul' => 'Kandidat Talent Pool', 'total' => count($kandidat), 'satuan' => 'kandidat', 'tengah' => 'siap',
+                 'bagian' => [['Cocok min. 50%', $kandidatSiap, '#16a34a'], ['Belum cocok', count($kandidat) - $kandidatSiap, '#bbf7d0']]],
+                ['id' => 'donutKeluhan', 'judul' => 'Keluhan Pelamar', 'total' => $totalComplaint, 'satuan' => 'keluhan', 'tengah' => 'selesai',
+                 'bagian' => [['Selesai', $totalSolved, '#1e40af'], ['Belum selesai', $totalNotSolved, '#f59e0b']]],
+            ];
+            ?>
             <div class="row g-3 mb-4">
-                <div class="col-6 col-lg-3">
-                    <div class="card-custom p-3 border-0 h-100">
-                        <div class="text-muted small fw-semibold text-uppercase">Lamaran Masuk</div>
-                        <div class="fs-3 fw-bold text-dark"><?= $totalLamaran ?></div>
+                <?php foreach ($ringkasan as $c): ?>
+                <div class="col-md-4">
+                    <div class="card-custom p-3 border-0 h-100 d-flex align-items-center gap-3">
+                        <div class="donut-box">
+                            <canvas id="<?= $c['id'] ?>" width="104" height="104" aria-label="<?= $e($c['judul']) ?>" role="img"></canvas>
+                            <div class="donut-center">
+                                <div class="pct"><?= formatPersen(persen($c['bagian'][0][1], $c['total'])) ?></div>
+                                <div class="cap"><?= $e($c['tengah']) ?></div>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1" style="min-width:0">
+                            <div class="text-muted small fw-semibold text-uppercase"><?= $e($c['judul']) ?></div>
+                            <div class="fs-3 fw-bold text-dark lh-sm mb-1"><?= $c['total'] ?> <span class="fs-6 fw-normal text-muted"><?= $e($c['satuan']) ?></span></div>
+                            <?php foreach ($c['bagian'] as [$label, $n, $warna]): ?>
+                                <div class="small d-flex align-items-center gap-2">
+                                    <span class="legend-dot" style="background:<?= $warna ?>"></span>
+                                    <span><?= $e($label) ?></span>
+                                    <span class="ms-auto fw-semibold text-dark text-nowrap"><?= $n ?> <span class="text-muted fw-normal">(<?= formatPersen(persen($n, $c['total'])) ?>)</span></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
                 </div>
-                <div class="col-6 col-lg-3">
-                    <div class="card-custom p-3 border-0 h-100">
-                        <div class="text-muted small fw-semibold text-uppercase">Diterima</div>
-                        <div class="fs-3 fw-bold text-dark"><?= $totalDiterima ?> <span class="fs-6 fw-normal text-muted"><?= formatPersen(persen($totalDiterima, $totalLamaran)) ?> dari lamaran</span></div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="card-custom p-3 border-0 h-100">
-                        <div class="text-muted small fw-semibold text-uppercase">Kandidat Talent Pool</div>
-                        <div class="fs-3 fw-bold text-dark"><?= count($kandidat) ?></div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3">
-                    <div class="card-custom p-3 border-0 h-100">
-                        <div class="text-muted small fw-semibold text-uppercase">Keluhan Belum Selesai</div>
-                        <div class="fs-3 fw-bold text-dark"><?= $totalNotSolved ?> <span class="fs-6 fw-normal text-muted">dari <?= $totalComplaint ?></span></div>
-                    </div>
-                </div>
+                <?php endforeach; ?>
             </div>
 
             <ul class="nav nav-tabs olap-tabs mb-0" role="tablist">
@@ -785,6 +801,21 @@ require_once __DIR__ . '/../includes/header.php';
 document.addEventListener('DOMContentLoaded', function () {
     const palette = ['#1e40af', '#0891b2', '#16a34a', '#ca8a04', '#dc2626', '#7c3aed', '#db2777', '#64748b'];
     const yearColors = ['#93c5fd', '#1e40af', '#0f766e', '#f59e0b'];
+    <?= $js(array_map(fn($c) => ['id' => $c['id'], 'labels' => array_column($c['bagian'], 0), 'data' => array_column($c['bagian'], 1), 'colors' => array_column($c['bagian'], 2)], $ringkasan)) ?>.forEach(c => {
+        const total = c.data.reduce((a, b) => a + b, 0);
+        new Chart(document.getElementById(c.id), {
+            type: 'doughnut',
+            data: { labels: c.labels, datasets: [{ data: total ? c.data : [1], backgroundColor: total ? c.colors : ['#e2e8f0'], borderWidth: 0 }] },
+            options: {
+                responsive: false, cutout: '72%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: total > 0, callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed + ' (' + (ctx.parsed / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%)' } }
+                }
+            }
+        });
+    });
+
     const built = {};
     const pctTooltip = { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' } };
     const charts = {

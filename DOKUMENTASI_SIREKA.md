@@ -355,7 +355,10 @@ Di bagian atas ada filter **Tahun**, **Kuartal**, **Divisi**, dan **Tipe program
 - Grafik **perbandingan tahunan** selalu menampilkan semua tahun.
 - Filter tipe program tidak berlaku untuk keluhan, karena keluhan tidak terikat ke satu lowongan.
 
-Di bawah filter ada empat kartu angka: lamaran masuk, diterima (dengan persentasenya), kandidat talent pool, dan keluhan belum selesai.
+Di bawah filter ada tiga kartu ringkasan, masing-masing dengan donut chart, persentase di tengahnya, dan rincian angka:
+- **Lamaran Masuk:** diterima dan tidak diterima.
+- **Kandidat Talent Pool:** yang cocok minimal 50% dengan salah satu lowongan dan yang belum.
+- **Keluhan Pelamar:** selesai dan belum selesai.
 
 ### 8.3 Isi tiap tab
 
