@@ -11,16 +11,14 @@ $activeSidebar = 'jobs';
 
 $search = trim($_GET['search'] ?? '');
 $jobType = trim($_GET['type'] ?? '');
-$companyId = !empty($_GET['company']) ? (int)$_GET['company'] : null;
 $divisionId = !empty($_GET['division']) ? (int)$_GET['division'] : null;
 
 // Query jobs
 $sql = "
-    SELECT j.*, d.nama_divisi, c.nama_company, c.id_company,
+    SELECT j.*, d.nama_divisi,
            (SELECT id_application FROM application a WHERE a.id_job = j.id_job AND a.nik = ?) AS my_app_id
     FROM job j
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE 1=1
 ";
 $params = [$nik];
@@ -48,7 +46,7 @@ $stmt->execute($params);
 $jobs = $stmt->fetchAll();
 
 // Dropdowns
-$divisions = $pdo->query("SELECT id_division, nama_divisi FROM division WHERE id_company = 1 ORDER BY nama_divisi ASC")->fetchAll();
+$divisions = $pdo->query("SELECT id_division, nama_divisi FROM division ORDER BY nama_divisi ASC")->fetchAll();
 
 require_once __DIR__ . '/../includes/header.php';
 ?>

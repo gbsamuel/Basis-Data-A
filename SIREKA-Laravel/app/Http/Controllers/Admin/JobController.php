@@ -126,7 +126,6 @@ class JobController extends Controller
         $divisions = DB::select('
             SELECT id_division, nama_divisi
             FROM division
-            WHERE id_company = 1
             ORDER BY nama_divisi ASC
         ');
 
@@ -154,12 +153,11 @@ class JobController extends Controller
 
         // Query all jobs for list view
         $sqlJobs = '
-            SELECT j.*, d.nama_divisi, c.nama_company, pic.nama AS nama_pic,
+            SELECT j.*, d.nama_divisi, pic.nama AS nama_pic,
                    (SELECT COUNT(*) FROM application a WHERE a.id_job = j.id_job) as total_applicants,
                    (SELECT COUNT(*) FROM job_skill js WHERE js.id_job = j.id_job) as total_skills
             FROM job j
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             LEFT JOIN user_all pic ON pic.nik = j.pic_nik
         ';
         $paramsJobs = [];

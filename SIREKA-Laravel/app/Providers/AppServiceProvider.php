@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Database\Events\StatementPrepared;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use PDO;
 
@@ -27,5 +28,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(StatementPrepared::class, function (StatementPrepared $event) {
             $event->statement->setFetchMode(PDO::FETCH_ASSOC);
         });
+
+        // Profil perusahaan tersedia di semua view sebagai $company
+        View::share('company', getCompanyProfile());
     }
 }

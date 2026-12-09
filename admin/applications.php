@@ -14,14 +14,13 @@ $myNik = currentUser()['nik'];
 
 $sql = "
     SELECT a.*, u.nama as nama_kandidat, u.nik, u.email as email_kandidat, u.no_telepon, CONCAT(p.jenjang_pendidikan, ' ', p.jurusan) AS pendidikan_terakhir,
-           j.nama_job, j.job_type, j.pic_nik, c.nama_company, d.nama_divisi,
+           j.nama_job, j.job_type, j.pic_nik, d.nama_divisi,
            (SELECT COUNT(*) FROM interview i WHERE i.id_application = a.id_application AND i.status = 'Scheduled') as has_interview
     FROM application a
     JOIN user_all u ON a.nik = u.nik
     JOIN pelamar p ON p.nik = u.nik
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE 1=1
 ";
 $params = [];

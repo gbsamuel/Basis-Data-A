@@ -46,9 +46,4 @@ class Pelamar extends Model
     {
         return $this->hasMany(Complaint::class, 'nik', 'nik');
     }
-
-    public function feedbacks()
-    {
-        return $this->hasMany(Feedback::class, 'nik', 'nik');
-    }
 }

@@ -4,6 +4,9 @@
 -- Dedicated Single-Company IT Career & Recruitment Portal
 -- Perusahaan: PT Solusi Teknologi Nusantara (Enterprise Cloud & AI Solutions)
 -- Mata Kuliah: Basis Data
+--
+-- 14 tabel. Profil perusahaan dan pengaturan aplikasi tidak lagi
+-- disimpan di database, tetapi di config/app.php.
 -- ==========================================================
 
 DROP DATABASE IF EXISTS `sireka_db`;
@@ -13,23 +16,7 @@ USE `sireka_db`;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------------------------------------
--- 1. Table: company (profil perusahaan, berisi 1 baris)
--- ----------------------------------------------------------
-DROP TABLE IF EXISTS `company`;
-CREATE TABLE `company` (
-    `id_company` INT AUTO_INCREMENT PRIMARY KEY,
-    `nama_company` VARCHAR(150) NOT NULL,
-    `alamat` TEXT NOT NULL,
-    `industri` VARCHAR(100) NOT NULL,
-    `email_corporate` VARCHAR(100) NOT NULL,
-    `no_telepon` VARCHAR(30) NOT NULL,
-    `deskripsi` TEXT,
-    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
--- ----------------------------------------------------------
--- 2. Table: user_all (semua akun yang bisa login)
+-- 1. Table: user_all (semua akun yang bisa login)
 --    role menentukan hak akses: 'user' = pelamar, 'hr' = tim rekrutmen, 'admin' = pengelola sistem & akun
 --    Data khusus pelamar ada di tabel pelamar, data khusus staf ada di tabel staff
 --    (generalisasi / spesialisasi)
@@ -49,7 +36,7 @@ CREATE TABLE `user_all` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 3. Table: pelamar (spesialisasi user_all untuk role 'user')
+-- 2. Table: pelamar (spesialisasi user_all untuk role 'user')
 --    Dipakai untuk pelamar kerja, magang, management trainee, dan PKL
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `pelamar`;
@@ -66,7 +53,7 @@ CREATE TABLE `pelamar` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 4. Table: staff (spesialisasi user_all untuk role 'hr' dan 'admin')
+-- 3. Table: staff (spesialisasi user_all untuk role 'hr' dan 'admin')
 --    is_kepala_hr = 1 menandai kepala HR (hanya untuk role 'hr', dijaga oleh aplikasi)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `staff`;
@@ -79,20 +66,18 @@ CREATE TABLE `staff` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 5. Table: division (divisi IT perusahaan)
+-- 4. Table: division (divisi IT perusahaan)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `division`;
 CREATE TABLE `division` (
     `id_division` INT AUTO_INCREMENT PRIMARY KEY,
-    `id_company` INT NOT NULL,
     `nama_divisi` VARCHAR(100) NOT NULL UNIQUE,
     `deskripsi` TEXT,
-    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT `fk_division_company` FOREIGN KEY (`id_company`) REFERENCES `company` (`id_company`) ON DELETE CASCADE
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 6. Table: job (lowongan: kerja, magang, management trainee, PKL)
+-- 5. Table: job (lowongan: kerja, magang, management trainee, PKL)
 --    Satu periode rekrutmen = satu baris lowongan
 --    pic_nik = HR penanggung jawab lowongan (ditetapkan kepala HR, admin sebagai cadangan)
 -- ----------------------------------------------------------
@@ -111,7 +96,7 @@ CREATE TABLE `job` (
     `experience_requirement` VARCHAR(50) NOT NULL,
     `salary_min` DECIMAL(12,2) DEFAULT NULL,
     `salary_max` DECIMAL(12,2) DEFAULT NULL,
-    `sistem_kerja` ENUM('Onsite', 'Hybrid', 'Remote') NOT NULL DEFAULT 'Onsite',   -- alamat kantor cukup di tabel company
+    `sistem_kerja` ENUM('Onsite', 'Hybrid', 'Remote') NOT NULL DEFAULT 'Onsite',   -- alamat kantor ada di config/app.php
     `deadline` DATE NOT NULL,
     `status` ENUM('Open', 'Closed', 'Draft') NOT NULL DEFAULT 'Open',
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -122,7 +107,7 @@ CREATE TABLE `job` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 7. Table: skill (katalog keahlian)
+-- 6. Table: skill (katalog keahlian)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `skill`;
 CREATE TABLE `skill` (
@@ -132,7 +117,7 @@ CREATE TABLE `skill` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 8. Junction Table: user_skill (many-to-many pelamar <-> skill)
+-- 7. Junction Table: user_skill (many-to-many pelamar <-> skill)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `user_skill`;
 CREATE TABLE `user_skill` (
@@ -145,7 +130,7 @@ CREATE TABLE `user_skill` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 9. Junction Table: job_skill (many-to-many job <-> skill)
+-- 8. Junction Table: job_skill (many-to-many job <-> skill)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `job_skill`;
 CREATE TABLE `job_skill` (
@@ -158,7 +143,7 @@ CREATE TABLE `job_skill` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 10. Table: application (lamaran)
+-- 9. Table: application (lamaran)
 --     Satu pelamar hanya bisa melamar satu kali pada lowongan yang sama
 --     current_status dan match_score adalah denormalisasi yang disengaja (agar query cepat / snapshot)
 -- ----------------------------------------------------------
@@ -190,7 +175,7 @@ CREATE TABLE `application` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 11. Table: candidate_stage_history (riwayat tahap seleksi)
+-- 10. Table: candidate_stage_history (riwayat tahap seleksi)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `candidate_stage_history`;
 CREATE TABLE `candidate_stage_history` (
@@ -215,7 +200,7 @@ CREATE TABLE `candidate_stage_history` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 12. Table: interview (jadwal dan hasil wawancara)
+-- 11. Table: interview (jadwal dan hasil wawancara)
 --     Pewawancara adalah akun HR (interviewer_nik -> staff.nik)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `interview`;
@@ -239,7 +224,7 @@ CREATE TABLE `interview` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 13. Table: talent_pool (satu-satunya penanda kandidat talent pool, per orang)
+-- 12. Table: talent_pool (satu-satunya penanda kandidat talent pool, per orang)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `talent_pool`;
 CREATE TABLE `talent_pool` (
@@ -256,7 +241,7 @@ CREATE TABLE `talent_pool` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 14. Table: loa (Letter of Acceptance)
+-- 13. Table: loa (Letter of Acceptance)
 --     position, division, authorized_by sengaja disalin (snapshot dokumen resmi)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `loa`;
@@ -276,7 +261,7 @@ CREATE TABLE `loa` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------
--- 15. Table: complaint (keluhan pelamar)
+-- 14. Table: complaint (keluhan pelamar)
 -- ----------------------------------------------------------
 DROP TABLE IF EXISTS `complaint`;
 CREATE TABLE `complaint` (
@@ -294,31 +279,12 @@ CREATE TABLE `complaint` (
     CONSTRAINT `fk_complaint_staff` FOREIGN KEY (`responded_by`) REFERENCES `staff` (`nik`) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ----------------------------------------------------------
--- 16. Table: feedback (ulasan pelamar)
--- ----------------------------------------------------------
-DROP TABLE IF EXISTS `feedback`;
-CREATE TABLE `feedback` (
-    `id_feedback` INT AUTO_INCREMENT PRIMARY KEY,
-    `nik` CHAR(16) NOT NULL,
-    `rating` INT NOT NULL CHECK (`rating` BETWEEN 1 AND 5),
-    `message` TEXT NOT NULL,
-    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT `fk_feedback_pelamar` FOREIGN KEY (`nik`) REFERENCES `pelamar` (`nik`) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- ----------------------------------------------------------
--- 17. Table: system_settings (pengaturan aplikasi)
--- ----------------------------------------------------------
-DROP TABLE IF EXISTS `system_settings`;
-CREATE TABLE `system_settings` (
-    `setting_key` VARCHAR(50) PRIMARY KEY,
-    `setting_value` TEXT NOT NULL
-) ENGINE=InnoDB;
-
 -- Tabel lama yang sudah tidak dipakai
 DROP TABLE IF EXISTS `company_admin`;
 DROP TABLE IF EXISTS `interviewer`;
+DROP TABLE IF EXISTS `company`;
+DROP TABLE IF EXISTS `feedback`;
+DROP TABLE IF EXISTS `system_settings`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -326,29 +292,17 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- SEED DATA (Dedicated IT Corporate & Recruitment Demo)
 -- ==========================================================
 
--- 1. System Settings
-INSERT INTO `system_settings` (`setting_key`, `setting_value`) VALUES
-('helpdesk_whatsapp', '6281234567890'),
-('helpdesk_email', 'career@solusiteknologi.co.id'),
-('platform_name', 'SIREKA - IT Career & Recruitment Portal'),
-('company_brand', 'PT Solusi Teknologi Nusantara'),
-('loa_authorized_signer', 'Dr. Hendra Gunawan, S.Kom., M.M. (VP Human Capital & People Ops)');
+-- 1. Internal IT Divisions
+INSERT INTO `division` (`id_division`, `nama_divisi`, `deskripsi`) VALUES
+(1, 'Software Engineering', 'Pengembangan arsitektur backend, frontend modern, web platform, dan RESTful microservices.'),
+(2, 'Data Science & AI', 'Pemodelan machine learning, rekayasa data pipeline, big data analytics, dan visualisasi business intelligence.'),
+(3, 'Cloud Infrastructure & DevOps', 'Manajemen multi-cloud (AWS/GCP), orkestrasi Kubernetes, pipeline CI/CD, dan pemantauan sistem 24/7.'),
+(4, 'Cybersecurity & Compliance', 'Penetration testing, analisis kerentanan keamanan siber, tata kelola data, dan standar ISO 27001.'),
+(5, 'Product Management & UI/UX', 'Riset pengalaman pengguna, desain UI/UX berbasis Figma, serta perumusan roadmap produk teknologi.'),
+(6, 'Quality Assurance & Testing', 'Pengujian software otomatis (automation testing), API testing, bug tracking, dan benchmark performa sistem.'),
+(7, 'Tech Talent & People Operations', 'Talent acquisition teknologi, pelatihan kompetensi developer, kultur rekayasa, dan manajemen people operations.');
 
--- 2. Single IT Company Profile
-INSERT INTO `company` (`id_company`, `nama_company`, `alamat`, `industri`, `email_corporate`, `no_telepon`, `deskripsi`) VALUES
-(1, 'PT Solusi Teknologi Nusantara', 'Cyber 2 Tower Lt. 18, Jl. H.R. Rasuna Said Blok X-5, Jakarta Selatan', 'Information Technology & Software Engineering', 'career@solusiteknologi.co.id', '021-52901122', 'Perusahaan pengembang solusi teknologi enterprise, platform cloud native, integrasi data analitik, dan kecerdasan buatan (AI) terdepan di Indonesia.');
-
--- 3. Internal IT Divisions
-INSERT INTO `division` (`id_division`, `id_company`, `nama_divisi`, `deskripsi`) VALUES
-(1, 1, 'Software Engineering', 'Pengembangan arsitektur backend, frontend modern, web platform, dan RESTful microservices.'),
-(2, 1, 'Data Science & AI', 'Pemodelan machine learning, rekayasa data pipeline, big data analytics, dan visualisasi business intelligence.'),
-(3, 1, 'Cloud Infrastructure & DevOps', 'Manajemen multi-cloud (AWS/GCP), orkestrasi Kubernetes, pipeline CI/CD, dan pemantauan sistem 24/7.'),
-(4, 1, 'Cybersecurity & Compliance', 'Penetration testing, analisis kerentanan keamanan siber, tata kelola data, dan standar ISO 27001.'),
-(5, 1, 'Product Management & UI/UX', 'Riset pengalaman pengguna, desain UI/UX berbasis Figma, serta perumusan roadmap produk teknologi.'),
-(6, 1, 'Quality Assurance & Testing', 'Pengujian software otomatis (automation testing), API testing, bug tracking, dan benchmark performa sistem.'),
-(7, 1, 'Tech Talent & People Operations', 'Talent acquisition teknologi, pelatihan kompetensi developer, kultur rekayasa, dan manajemen people operations.');
-
--- 4. Skills Catalog (IT Focused)
+-- 2. Skills Catalog (IT Focused)
 INSERT INTO `skill` (`id_skill`, `nama_skill`, `category`) VALUES
 (1, 'Python', 'Programming & Data'),
 (2, 'SQL', 'Database'),
@@ -369,7 +323,7 @@ INSERT INTO `skill` (`id_skill`, `nama_skill`, `category`) VALUES
 (17, 'Git & Version Control', 'Tools & DevOps'),
 (18, 'Linux System Administration', 'Infrastructure');
 
--- 5. Users (Admin, HR, Pelamar)
+-- 3. Users (Admin, HR, Pelamar)
 -- cobain   => akun admin@gmail.com, HR@gmail.com, interviewer@gmail.com
 -- admin123 => $2y$12$0MmT6xdf2xYauP.U26CUp.KueKdg1ZKplA9hs8JDvk6glncOxHuEa
 -- user123  => $2y$12$Fr70W3R5fPZqOdTmGC1NPOCdgM2QjK7qnh6QhiwcXKe2CVGdgxhQi
@@ -416,7 +370,7 @@ INSERT INTO `pelamar` (`nik`, `tanggal_lahir`, `jenjang_pendidikan`, `jurusan`, 
 ('3172011910000012', '2000-10-19', 'S1', 'Psikologi', 'Universitas Negeri Jakarta', 'Lulus', 2022, 'Jl. Kelapa Gading Boulevard No. 2, Jakarta Utara'),
 ('3276011506080013', '2008-06-15', 'SMA/SMK', 'Teknik Komputer dan Jaringan', 'SMK Negeri 1 Depok', 'Masih Sekolah/Kuliah', 2027, 'Jl. Nusantara No. 7, Depok');
 
--- 6. Data khusus staf (HR dan admin). admin@sireka.com adalah kepala HR
+-- 4. Data khusus staf (HR dan admin). admin@sireka.com adalah kepala HR
 INSERT INTO `staff` (`nik`, `jabatan`, `is_kepala_hr`) VALUES
 ('3171012301900001', 'Head of Talent Acquisition & People Ops', 1),
 ('3171019999000006', 'HR Recruiter', 0),
@@ -424,7 +378,7 @@ INSERT INTO `staff` (`nik`, `jabatan`, `is_kepala_hr`) VALUES
 ('3171019999000007', 'HR Recruiter', 0),
 ('3171019999000008', 'System Administrator', 0);
 
--- 8. User Skills (Junction Table: user_skill)
+-- 5. User Skills (Junction Table: user_skill)
 INSERT INTO `user_skill` (`nik`, `id_skill`, `level`) VALUES
 -- Budi Santoso (Python, SQL, Excel, Data Analysis, Machine Learning)
 ('3201011505990001', 1, 'Advanced'),
@@ -468,7 +422,7 @@ INSERT INTO `user_skill` (`nik`, `id_skill`, `level`) VALUES
 ('3276012803000009', 10, 'Intermediate'),
 ('3276012803000009', 17, 'Advanced');
 
--- 9. Dedicated IT Vacancies (All under Company 1, distributed across IT Divisions)
+-- 6. Dedicated IT Vacancies (distributed across IT Divisions)
 INSERT INTO `job` (`id_job`, `id_division`, `pic_nik`, `nama_job`, `job_type`, `durasi_bulan`, `deskripsi`, `requirements`, `responsibilities`, `min_pendidikan`, `experience_requirement`, `salary_min`, `salary_max`, `sistem_kerja`, `deadline`, `status`) VALUES
 -- 1. Data Analyst (Divisi 2: Data Science & AI)
 (1, 2, '3171019999000006', 'Data Analyst', 'Kerja', NULL, 'Bertanggung jawab dalam mengolah, menganalisis data bisnis digital enterprise, dan membangun dashboard visual interaktif untuk pengambilan keputusan manajemen.', 'S1 Informatika/Statistika/Matematika, menguasai Python, SQL, Excel analitik, dan Tableau/PowerBI.', 'Membangun pipeline query SQL teroptimasi, menganalisis pola churn dan retensi pengguna, menyusun laporan insight bulanan.', 'S1', '1-2 Tahun', 8000000, 12000000, 'Hybrid', '2026-10-30', 'Open'),
@@ -497,7 +451,7 @@ INSERT INTO `job` (`id_job`, `id_division`, `pic_nik`, `nama_job`, `job_type`, `
 -- 13. PKL IT Support (Divisi 3: Cloud Infrastructure & DevOps), khusus siswa SMK
 (13, 3, '3171019999000007', 'PKL IT Support & Jaringan', 'PKL', 3, 'Program Praktik Kerja Lapangan untuk siswa SMK jurusan TKJ/RPL: membantu tim IT Support merawat perangkat, jaringan kantor, dan helpdesk internal.', 'Siswa SMK kelas XI/XII jurusan TKJ atau RPL, memahami dasar jaringan komputer dan instalasi sistem operasi, membawa surat pengantar sekolah.', 'Membantu instalasi dan perawatan perangkat, mendokumentasikan tiket helpdesk, dan mendampingi teknisi saat maintenance jaringan.', 'SMA/SMK', 'Tidak diperlukan', NULL, NULL, 'Onsite', '2026-12-15', 'Open');
 
--- 10. Job Skills (Junction Table: job_skill)
+-- 7. Job Skills (Junction Table: job_skill)
 -- Data Analyst (id_job=1): Python (1), SQL (2), Excel (3), Data Analysis (4), Machine Learning (5)
 INSERT INTO `job_skill` (`id_job`, `id_skill`, `is_required`) VALUES
 (1, 1, 1),
@@ -577,7 +531,7 @@ INSERT INTO `job_skill` (`id_job`, `id_skill`, `is_required`) VALUES
 (13, 18, 1),
 (13, 17, 0);
 
--- 11. Applications (Demonstrative Statuses for Presentation)
+-- 8. Applications (Demonstrative Statuses for Presentation)
 INSERT INTO `application` (`id_application`, `nik`, `id_job`, `cv_file`, `cover_letter`, `portfolio_url`, `match_score`, `applied_at`, `current_status`) VALUES
 (1, '3201011505990001', 1, 'cv_budi_santoso.pdf', 'Saya memiliki ketertarikan tinggi pada analisis data dan machine learning dengan rekam jejak sertifikasi Google Data Analytics.', 'https://github.com/budisantoso/portfolio', 100.00, '2026-09-01 09:15:00', 'Accepted'),
 (2, '3201012008980002', 1, 'cv_siti_rahmawati.pdf', 'Lulusan Statistika dengan pengalaman analisis big data dan visualisasi insight bisnis menggunakan Python dan Tableau.', 'https://sitistat.github.io', 80.00, '2026-09-02 10:30:00', 'Interview'),
@@ -588,7 +542,7 @@ INSERT INTO `application` (`id_application`, `nik`, `id_job`, `cv_file`, `cover_
 (7, '3471010311010011', 9, 'cv_kevin_sanjaya.pdf', 'Tertarik mempelajari manajemen teknologi walau berlatar belakang ekonomi umum.', NULL, 0.00, '2026-08-15 13:00:00', 'Rejected'),
 (8, '3171011406020007', 7, 'cv_fadhil_rahman.pdf', 'Mahasiswa tingkat akhir bersemangat untuk mempraktikkan keterampilan pemrograman web modern dan REST API.', 'https://github.com/fadhilrahman', 100.00, '2026-09-02 15:10:00', 'Interview');
 
--- 12. Candidate Stage History (Recruitment Tracking Timeline)
+-- 9. Candidate Stage History (Recruitment Tracking Timeline)
 INSERT INTO `candidate_stage_history` (`id_application`, `stage`, `status`, `notes`, `changed_by`, `changed_at`) VALUES
 -- Application 1 (Budi Santoso - Accepted & Received LoA)
 (1, 'Applied', 'Completed', 'Berkas lamaran Data Analyst berhasil disubmit.', NULL, '2026-09-01 09:15:00'),
@@ -636,26 +590,22 @@ INSERT INTO `candidate_stage_history` (`id_application`, `stage`, `status`, `not
 (8, 'Document Screening', 'Completed', 'Transkrip nilai dan portofolio GitHub sesuai.', '3171012301900001', '2026-09-04 10:00:00'),
 (8, 'Interview', 'Current', 'Undangan wawancara teknis magang developer.', '3171012301900001', '2026-09-05 14:00:00');
 
--- 13. Interview Schedules
+-- 10. Interview Schedules
 INSERT INTO `interview` (`id_interview`, `id_application`, `interviewer_nik`, `tanggal`, `waktu`, `type`, `location`, `meeting_link`, `notes`, `status`) VALUES
 (1, 2, '3171012503880002', '2026-09-15', '10:00:00', 'Online', 'Online via Google Meet', 'https://meet.google.com/abc-sireka-rec', 'Wawancara kompetensi analitik dan kepribadian. Mohon siapkan presentasi studi kasus data.', 'Scheduled'),
 (2, 8, '3171019999000007', '2026-09-16', '14:00:00', 'Online', 'Online via Google Meet', 'https://meet.google.com/xyz-dev-intern', 'Live coding review dan diskusi proyek web programming.', 'Scheduled');
 
--- 14. Talent Pool (satu-satunya penanda talent pool, per orang)
+-- 11. Talent Pool (satu-satunya penanda talent pool, per orang)
 INSERT INTO `talent_pool` (`id_talent_pool`, `nik`, `source_application`, `reason`, `status`, `added_by`, `added_at`) VALUES
 (1, '3174021102000003', 6, 'Kandidat memiliki leadership dan technical adaptability yang sangat baik. Kuota batch penuh, diprioritaskan saat ekspansi tim kuartal berikutnya.', 'Available', '3171012301900001', '2026-08-26 09:00:00'),
 (2, '3275010904990008', NULL, 'Kandidat memiliki portofolio UI/UX Figma berstandar tinggi, disimpan untuk kebutuhan proyek produk baru.', 'Available', '3171019999000006', '2026-09-01 10:00:00');
 
--- 15. Letter of Acceptance (LoA) - Official from PT Solusi Teknologi Nusantara
+-- 12. Letter of Acceptance (LoA) - Official from PT Solusi Teknologi Nusantara
 INSERT INTO `loa` (`id_loa`, `id_application`, `loa_number`, `issue_date`, `join_date`, `position`, `division`, `status`, `authorized_by`, `notes`) VALUES
 (1, 1, 'LOA/STN-HC/2026/IX/0042', '2026-09-07', '2026-10-01', 'Data Analyst', 'Data Science & AI', 'Issued', 'Dr. Hendra Gunawan, S.Kom., M.M. (VP Human Capital & People Ops)', 'Selamat bergabung di keluarga besar PT Solusi Teknologi Nusantara. Harap melengkapi dokumen onboarding digital sebelum tanggal bergabung.');
 
--- 16. Complaints / Helpdesk Tickets
+-- 13. Complaints / Helpdesk Tickets
 INSERT INTO `complaint` (`id_complaint`, `nik`, `subject`, `category`, `description`, `status`, `admin_response`, `created_at`, `resolved_at`) VALUES
 (1, '3201012008980002', 'Pertanyaan Mengenai Tautan Google Meet Interview', 'Interview Schedule', 'Tautan meeting Google Meet apakah bisa diakses menggunakan akun email non-institusi?', 'Resolved', 'Tautan meeting bersifat terbuka untuk semua akun Google. Tim rekrutmen akan mengizinkan masuk saat sesi dimulai.', '2026-09-06 08:30:00', '2026-09-06 09:15:00'),
 (2, '3175030401970004', 'Konfirmasi Format Upload CV', 'Pendaftaran', 'Apakah CV boleh mencantumkan link repositori GitHub dan sertifikasi online?', 'Closed', 'Sangat disarankan mencantumkan link portofolio aktif pada kolom cover letter atau portfolio URL.', '2026-09-04 10:00:00', '2026-09-04 10:30:00');
 
--- 17. Feedback
-INSERT INTO `feedback` (`id_feedback`, `nik`, `rating`, `message`, `created_at`) VALUES
-(1, '3201011505990001', 5, 'Fitur Match Score sangat membantu mengetahui kecocokan skill saya dengan kebutuhan lowongan, dan alur tracking status sangat transparan!', '2026-09-07 11:30:00'),
-(2, '3174021102000003', 5, 'Sangat menghargai kultur engineering PT Solusi Teknologi Nusantara dan fitur Talent Pool sehingga kandidat tetap diberi peluang di masa depan.', '2026-08-27 14:20:00');

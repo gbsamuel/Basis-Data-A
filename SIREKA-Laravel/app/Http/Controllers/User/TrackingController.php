@@ -19,11 +19,10 @@ class TrackingController extends Controller
         // Fetch application and verify ownership
         $app = DB::selectOne('
             SELECT a.*, j.nama_job, j.job_type, j.sistem_kerja, j.salary_min, j.salary_max,
-                   c.nama_company, c.alamat as alamat_company, d.nama_divisi
+                   d.nama_divisi
             FROM application a
             JOIN job j ON a.id_job = j.id_job
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE a.id_application = ? AND a.nik = ?
         ', [$appId, $nik]);
 

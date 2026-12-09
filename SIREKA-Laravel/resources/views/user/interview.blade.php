@@ -43,7 +43,7 @@
                                 </div>
                                 <h5 class="fw-bold text-dark mb-1">{{ $itw['nama_job'] }}</h5>
                                 <div class="text-muted small mb-3">
-                                    <i class="bi bi-building me-1"></i> {{ $itw['nama_company'] }} &bull; {{ $itw['nama_divisi'] }}
+                                    <i class="bi bi-building me-1"></i> {{ $company['nama_company'] }} &bull; {{ $itw['nama_divisi'] }}
                                 </div>
 
                                 <div class="p-3 bg-light rounded-3 mb-3 small border">

@@ -6,7 +6,7 @@ error_reporting(E_ALL);
 require_once __DIR__ . '/config/database.php';
 $pdo = getDB();
 
-$company = $pdo->query("SELECT * FROM company WHERE id_company = 1 LIMIT 1")->fetch();
+$company = getCompanyProfile();
 $companyName = $company['nama_company'] ?? 'PT Solusi Teknologi Nusantara';
 
 $pageTitle = 'SIREKA - Portal Karir ' . $companyName;
@@ -15,11 +15,10 @@ $activePage = 'home';
 
 // Get featured open jobs
 $stmtJobs = $pdo->query("
-    SELECT j.*, d.nama_divisi, c.nama_company,
+    SELECT j.*, d.nama_divisi,
            (SELECT COUNT(*) FROM application a WHERE a.id_job = j.id_job) as total_applicants
     FROM job j
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE j.status = 'Open'
     ORDER BY j.created_at DESC
     LIMIT 6

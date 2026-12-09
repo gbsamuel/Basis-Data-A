@@ -130,7 +130,7 @@
                             @foreach ($reportDivs as $rd)
                                 <tr>
                                     <td><strong>{{ $rd['nama_divisi'] }}</strong></td>
-                                    <td>{{ $rd['nama_company'] }}</td>
+                                    <td>{{ $company['nama_company'] }}</td>
                                     <td class="text-center">{{ $rd['total_jobs'] }} Lowongan</td>
                                     <td class="text-center">
                                         <span class="badge bg-primary text-white">{{ $rd['total_applied'] }} Lamaran</span>

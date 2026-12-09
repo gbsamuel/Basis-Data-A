@@ -2,7 +2,7 @@
 require_once __DIR__ . '/config/database.php';
 $pdo = getDB();
 
-$company = $pdo->query("SELECT * FROM company WHERE id_company = 1 LIMIT 1")->fetch();
+$company = getCompanyProfile();
 $companyName = $company['nama_company'] ?? 'PT Solusi Teknologi Nusantara';
 
 $pageTitle = 'Eksplorasi Lowongan IT - ' . $companyName;
@@ -18,11 +18,10 @@ $divisionId = !empty($_GET['division']) ? (int)$_GET['division'] : null;
 
 // Build query
 $sql = "
-    SELECT j.*, d.nama_divisi, c.nama_company, c.id_company,
+    SELECT j.*, d.nama_divisi,
            (SELECT COUNT(*) FROM application a WHERE a.id_job = j.id_job) AS total_applicants
     FROM job j
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE 1=1
 ";
 $params = [];
@@ -52,7 +51,7 @@ $stmt->execute($params);
 $jobs = $stmt->fetchAll();
 
 // Get divisions list for filter
-$divisions = $pdo->query("SELECT id_division, nama_divisi FROM division WHERE id_company = 1 ORDER BY nama_divisi ASC")->fetchAll();
+$divisions = $pdo->query("SELECT id_division, nama_divisi FROM division ORDER BY nama_divisi ASC")->fetchAll();
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';

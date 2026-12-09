@@ -40,13 +40,12 @@ class LoaController extends Controller
             $loa = DB::selectOne('
                 SELECT l.*, a.applied_at, a.current_status,
                        j.nama_job, j.job_type, j.sistem_kerja,
-                       c.nama_company, c.alamat as alamat_company, c.email_corporate, c.no_telepon as telp_company, c.industri,
+                       
                        u.nama as nama_kandidat, u.nik, u.email as email_kandidat, u.no_telepon as telp_kandidat, p.alamat as alamat_kandidat
                 FROM loa l
                 JOIN application a ON l.id_application = a.id_application
                 JOIN job j ON a.id_job = j.id_job
                 JOIN division d ON j.id_division = d.id_division
-                JOIN company c ON d.id_company = c.id_company
                 JOIN user_all u ON a.nik = u.nik
                 JOIN pelamar p ON p.nik = u.nik
                 WHERE l.id_application = ? AND (a.nik = ? OR ? = 1)
@@ -56,13 +55,12 @@ class LoaController extends Controller
             $loa = DB::selectOne('
                 SELECT l.*, a.applied_at, a.current_status,
                        j.nama_job, j.job_type, j.sistem_kerja,
-                       c.nama_company, c.alamat as alamat_company, c.email_corporate, c.no_telepon as telp_company, c.industri,
+                       
                        u.nama as nama_kandidat, u.nik, u.email as email_kandidat, u.no_telepon as telp_kandidat, p.alamat as alamat_kandidat
                 FROM loa l
                 JOIN application a ON l.id_application = a.id_application
                 JOIN job j ON a.id_job = j.id_job
                 JOIN division d ON j.id_division = d.id_division
-                JOIN company c ON d.id_company = c.id_company
                 JOIN user_all u ON a.nik = u.nik
                 JOIN pelamar p ON p.nik = u.nik
                 WHERE a.nik = ?

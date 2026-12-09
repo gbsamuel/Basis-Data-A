@@ -7,15 +7,15 @@ header('Location: ' . BASE_URL . '/user/dashboard.php');
 exit;
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $nik = currentUser()['nik'];
 $pageTitle = 'Status Talent Pool - SIREKA';
 $activeSidebar = 'talent_pool';
 
 // Data talent pool milik pelamar ini (paling banyak 1 baris karena nik UNIQUE)
 $stmt = $pdo->prepare("
-    SELECT tp.*, c.nama_company, c.industri, a.id_application, j.nama_job
+    SELECT tp.*, a.id_application, j.nama_job
     FROM talent_pool tp
-    JOIN company c ON c.id_company = 1
     LEFT JOIN application a ON tp.source_application = a.id_application
     LEFT JOIN job j ON a.id_job = j.id_job
     WHERE tp.nik = ?
@@ -81,8 +81,8 @@ require_once __DIR__ . '/../includes/header.php';
                                 <div class="d-flex justify-content-between align-items-start mb-3">
                                     <div>
                                         <span class="badge bg-purple text-white mb-1">Terdaftar di Talent Pool</span>
-                                        <h5 class="fw-bold text-dark mb-0"><?= htmlspecialchars($tp['nama_company']) ?></h5>
-                                        <small class="text-muted"><?= htmlspecialchars($tp['industri']) ?></small>
+                                        <h5 class="fw-bold text-dark mb-0"><?= htmlspecialchars($company['nama_company']) ?></h5>
+                                        <small class="text-muted"><?= htmlspecialchars($company['industri']) ?></small>
                                     </div>
                                     <span class="badge <?= $tp['status'] === 'Available' ? 'bg-success' : ($tp['status'] === 'Considered' ? 'bg-warning text-dark' : 'bg-secondary') ?>">
                                         <?= htmlspecialchars($tp['status']) ?>

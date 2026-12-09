@@ -54,7 +54,7 @@
                                         </td>
                                         <td>
                                             <div class="fw-semibold">{{ $itw['nama_job'] }}</div>
-                                            <small class="text-muted">{{ $itw['nama_company'] }}</small>
+                                            <small class="text-muted">{{ $company['nama_company'] }}</small>
                                         </td>
                                         <td>
                                             <strong>{{ formatTanggalIndo($itw['tanggal']) }}</strong>

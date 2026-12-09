@@ -16,16 +16,14 @@ class JobController extends Controller
 
         $search = trim($request->query('search', ''));
         $jobType = trim($request->query('type', ''));
-        $companyId = ! empty($request->query('company')) ? (int) $request->query('company') : null;
         $divisionId = ! empty($request->query('division')) ? (int) $request->query('division') : null;
 
         // Query jobs
         $sql = '
-            SELECT j.*, d.nama_divisi, c.nama_company, c.id_company,
+            SELECT j.*, d.nama_divisi,
                    (SELECT id_application FROM application a WHERE a.id_job = j.id_job AND a.nik = ?) AS my_app_id
             FROM job j
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE 1=1
         ';
         $params = [$nik];
@@ -51,7 +49,7 @@ class JobController extends Controller
         $jobs = DB::select($sql, $params);
 
         // Dropdowns
-        $divisions = DB::select('SELECT id_division, nama_divisi FROM division WHERE id_company = 1 ORDER BY nama_divisi ASC');
+        $divisions = DB::select('SELECT id_division, nama_divisi FROM division ORDER BY nama_divisi ASC');
 
         return view('user.jobs', [
             'pageTitle' => 'Cari Lowongan Pekerjaan - SIREKA',
@@ -59,7 +57,6 @@ class JobController extends Controller
             'nik' => $nik,
             'search' => $search,
             'jobType' => $jobType,
-            'companyId' => $companyId,
             'divisionId' => $divisionId,
             'jobs' => $jobs,
             'divisions' => $divisions,

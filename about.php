@@ -5,19 +5,14 @@ $pdo = getDB();
 $pageTitle = 'Tentang Kami - PT Solusi Teknologi Nusantara';
 $activePage = 'about';
 
-// Get company profile
-$company = $pdo->query("SELECT * FROM company WHERE id_company = 1 LIMIT 1")->fetch();
+$company = getCompanyProfile();
 
 // Semua divisi di perusahaan (bukan hanya yang sedang membuka lowongan)
-$divisions = $pdo->query("
-    SELECT * FROM division
-    WHERE id_company = 1
-    ORDER BY nama_divisi ASC
-")->fetchAll();
+$divisions = $pdo->query("SELECT * FROM division ORDER BY nama_divisi ASC")->fetchAll();
 
 // Angka untuk section "SIREKA by the Numbers", diambil langsung dari database
 $totalOpenJobs  = $pdo->query("SELECT COUNT(*) FROM job WHERE status = 'Open'")->fetchColumn();
-$totalDivisions = $pdo->query("SELECT COUNT(*) FROM division WHERE id_company = 1")->fetchColumn();
+$totalDivisions = $pdo->query("SELECT COUNT(*) FROM division")->fetchColumn();
 $totalApplicants = $pdo->query("SELECT COUNT(*) FROM user_all WHERE role = 'user'")->fetchColumn();
 
 // Data tim dan galeri (placeholder, ubah di includes/about_data.php)

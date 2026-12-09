@@ -34,7 +34,7 @@
                         </div>
                         <h3 class="fw-bold text-dark mb-1">{{ $app['nama_job'] }}</h3>
                         <div class="text-muted small">
-                            <i class="bi bi-building me-1"></i> <strong>{{ $app['nama_company'] }}</strong> &bull; 
+                            <i class="bi bi-building me-1"></i> <strong>{{ $company['nama_company'] }}</strong> &bull; 
                             <i class="bi bi-diagram-3 me-1 ms-2"></i> {{ $app['nama_divisi'] }} &bull; 
                             <i class="bi bi-calendar-check me-1 ms-2"></i> Diajukan: {{ formatTanggalIndo($app['applied_at']) }}
                         </div>
@@ -60,7 +60,7 @@
                             <span class="badge bg-success text-white mb-2">PENGUMUMAN RESMI</span>
                             <h4 class="fw-bold text-success mb-1">Selamat! Anda Dinyatakan Diterima</h4>
                             <p class="text-dark small mb-0">
-                                Selamat bergabung di <strong>{{ $app['nama_company'] }}</strong> sebagai <strong>{{ $app['nama_job'] }}</strong>. Dokumen Surat Penerimaan Kerja Resmi (Letter of Acceptance) telah diterbitkan.
+                                Selamat bergabung di <strong>{{ $company['nama_company'] }}</strong> sebagai <strong>{{ $app['nama_job'] }}</strong>. Dokumen Surat Penerimaan Kerja Resmi (Letter of Acceptance) telah diterbitkan.
                             </p>
                         </div>
                         <div class="col-md-4 text-md-end mt-3 mt-md-0">

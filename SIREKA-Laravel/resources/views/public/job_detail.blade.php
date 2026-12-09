@@ -17,7 +17,7 @@
                 </div>
                 <h1 class="fw-bold text-white mb-1">{{ $job['nama_job'] }}</h1>
                 <div class="text-light opacity-90 fs-5">
-                    <i class="bi bi-building me-1"></i> {{ $job['nama_company'] }} &bull; 
+                    <i class="bi bi-building me-1"></i> {{ $company['nama_company'] }} &bull; 
                     <i class="bi bi-diagram-3 me-1 ms-2"></i> {{ $job['nama_divisi'] }}
                 </div>
             </div>
@@ -183,16 +183,16 @@
             <!-- Company Info Card -->
             <div class="card-custom p-4">
                 <h5 class="fw-bold mb-3 border-bottom pb-2">Tentang Perusahaan</h5>
-                <h6 class="fw-bold text-primary mb-1">{{ $job['nama_company'] }}</h6>
-                <p class="text-muted small mb-2">{{ $job['industri'] }}</p>
+                <h6 class="fw-bold text-primary mb-1">{{ $company['nama_company'] }}</h6>
+                <p class="text-muted small mb-2">{{ $company['industri'] }}</p>
                 <div class="small text-muted mb-2">
-                    <i class="bi bi-geo-alt me-1 text-danger"></i> {{ $job['alamat_company'] }}
+                    <i class="bi bi-geo-alt me-1 text-danger"></i> {{ $company['alamat'] }}
                 </div>
                 <div class="small text-muted mb-2">
-                    <i class="bi bi-envelope me-1 text-primary"></i> {{ $job['email_corporate'] }}
+                    <i class="bi bi-envelope me-1 text-primary"></i> {{ $company['email_corporate'] }}
                 </div>
                 <div class="small text-muted">
-                    <i class="bi bi-telephone me-1 text-success"></i> {{ $job['telp_company'] }}
+                    <i class="bi bi-telephone me-1 text-success"></i> {{ $company['no_telepon'] }}
                 </div>
             </div>
         </div>

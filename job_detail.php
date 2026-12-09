@@ -1,14 +1,14 @@
 <?php
 require_once __DIR__ . '/config/database.php';
 $pdo = getDB();
+$company = getCompanyProfile();
 
 $jobId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 $stmt = $pdo->prepare("
-    SELECT j.*, d.nama_divisi, c.nama_company, c.alamat as alamat_company, c.industri, c.email_corporate, c.no_telepon as telp_company
+    SELECT j.*, d.nama_divisi
     FROM job j
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE j.id_job = ?
 ");
 $stmt->execute([$jobId]);
@@ -23,7 +23,7 @@ if (!$job) {
     exit;
 }
 
-$pageTitle = htmlspecialchars($job['nama_job']) . ' - ' . htmlspecialchars($job['nama_company']);
+$pageTitle = htmlspecialchars($job['nama_job']) . ' - ' . htmlspecialchars($company['nama_company']);
 $activePage = 'jobs';
 
 $user = currentUser();
@@ -62,7 +62,7 @@ require_once __DIR__ . '/includes/navbar.php';
                 </div>
                 <h1 class="fw-bold text-white mb-1"><?= htmlspecialchars($job['nama_job']) ?></h1>
                 <div class="text-light opacity-90 fs-5">
-                    <i class="bi bi-building me-1"></i> <?= htmlspecialchars($job['nama_company']) ?> &bull; 
+                    <i class="bi bi-building me-1"></i> <?= htmlspecialchars($company['nama_company']) ?> &bull; 
                     <i class="bi bi-diagram-3 me-1 ms-2"></i> <?= htmlspecialchars($job['nama_divisi']) ?>
                 </div>
             </div>
@@ -228,16 +228,16 @@ require_once __DIR__ . '/includes/navbar.php';
             <!-- Company Info Card -->
             <div class="card-custom p-4">
                 <h5 class="fw-bold mb-3 border-bottom pb-2">Tentang Perusahaan</h5>
-                <h6 class="fw-bold text-primary mb-1"><?= htmlspecialchars($job['nama_company']) ?></h6>
-                <p class="text-muted small mb-2"><?= htmlspecialchars($job['industri']) ?></p>
+                <h6 class="fw-bold text-primary mb-1"><?= htmlspecialchars($company['nama_company']) ?></h6>
+                <p class="text-muted small mb-2"><?= htmlspecialchars($company['industri']) ?></p>
                 <div class="small text-muted mb-2">
-                    <i class="bi bi-geo-alt me-1 text-danger"></i> <?= htmlspecialchars($job['alamat_company']) ?>
+                    <i class="bi bi-geo-alt me-1 text-danger"></i> <?= htmlspecialchars($company['alamat']) ?>
                 </div>
                 <div class="small text-muted mb-2">
-                    <i class="bi bi-envelope me-1 text-primary"></i> <?= htmlspecialchars($job['email_corporate']) ?>
+                    <i class="bi bi-envelope me-1 text-primary"></i> <?= htmlspecialchars($company['email_corporate']) ?>
                 </div>
                 <div class="small text-muted">
-                    <i class="bi bi-telephone me-1 text-success"></i> <?= htmlspecialchars($job['telp_company']) ?>
+                    <i class="bi bi-telephone me-1 text-success"></i> <?= htmlspecialchars($company['no_telepon']) ?>
                 </div>
             </div>
         </div>

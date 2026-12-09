@@ -11,8 +11,8 @@
                     <i class="bi bi-list"></i>
                 </button>
                 <div>
-                    <h5 class="fw-bold mb-0">Keluhan & Feedback Pelamar</h5>
-                    <small class="text-muted">Tanggapi tiket keluhan dan pantau ulasan kepuasan pelamar</small>
+                    <h5 class="fw-bold mb-0">Keluhan Pelamar</h5>
+                    <small class="text-muted">Tanggapi tiket keluhan dari pelamar</small>
                 </div>
             </div>
         @include('partials.topbar_user')
@@ -21,21 +21,6 @@
         <div class="p-4">
             {!! renderFlash() !!}
 
-            <!-- Tab: pilih Keluhan atau Feedback -->
-            <ul class="nav nav-pills mb-4 gap-2">
-                <li class="nav-item">
-                    <a class="nav-link {{ $activeTab === 'keluhan' ? 'active' : '' }}" href="{{ route('admin.complaints') }}">
-                        <i class="bi bi-chat-dots me-1"></i> Keluhan & Tiket ({{ count($complaints) }})
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ $activeTab === 'feedback' ? 'active' : '' }}" href="{{ route('admin.complaints') }}?tab=feedback">
-                        <i class="bi bi-star me-1"></i> Ulasan & Feedback ({{ (int)$totalFeedback }})
-                    </a>
-                </li>
-            </ul>
-
-            @if ($activeTab === 'keluhan')
             <div class="card-custom p-4 border-0 shadow-sm">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -93,81 +78,6 @@
                     </table>
                 </div>
             </div>
-
-            @else
-                <!-- Rating Overview Cards -->
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <div class="card-custom p-4 border-0 shadow-sm d-flex align-items-center gap-4">
-                            <div class="display-4 fw-extrabold text-warning">
-                                {{ number_format((float)($avgRating ?? 5.0), 1) }}
-                            </div>
-                            <div>
-                                <div class="mb-1">
-                                    @php
-                                    $roundAvg = round((float)($avgRating ?? 5));
-                                    for ($s = 1; $s <= 5; $s++) {
-                                        echo "<i class='bi bi-star-fill " . ($s <= $roundAvg ? "text-warning" : "text-muted opacity-25") . " fs-5'></i> ";
-                                    }
-                                    
-@endphp
-                                </div>
-                                <span class="fw-bold text-dark d-block">Rata-Rata Kepuasan Pelamar</span>
-                                <small class="text-muted">Berdasarkan {{ (int)$totalFeedback }} ulasan terverifikasi</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card-custom p-4 border-0 shadow-sm d-flex align-items-center gap-3 bg-light">
-                            <div class="bg-primary-light text-primary rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
-                                <i class="bi bi-chat-quote fs-2"></i>
-                            </div>
-                            <div>
-                                <span class="fw-bold text-dark d-block">Mendukung SDGs 8</span>
-                                <small class="text-muted">
-                                    Umpan balik transparansi memastikan proses seleksi adil, terbuka, dan menghargai setiap kandidat.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Feedbacks Grid -->
-                <div class="row g-4">
-                    @if (empty($feedbacks))
-                        <div class="col-12">
-                            <div class="card-custom p-5 text-center text-muted">
-                                <i class="bi bi-chat-square-dots fs-1 d-block mb-2"></i>
-                                Belum ada ulasan yang masuk.
-                            </div>
-                        </div>
-                    @else
-                        @foreach ($feedbacks as $fb)
-                            <div class="col-md-6">
-                                <div class="card-custom p-4 h-100 border-0 shadow-sm">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <div>
-                                            <h6 class="fw-bold text-dark mb-0">{{ $fb['nama_kandidat'] }}</h6>
-                                            <small class="text-muted">{{ $fb['email'] }}</small>
-                                        </div>
-                                        <div>
-                                            @for ($s = 1; $s <= 5; $s++)
-                                                <i class="bi bi-star-fill {{ $s <= $fb['rating'] ? 'text-warning' : 'text-muted opacity-25' }} small"></i>
-                                            @endfor
-                                        </div>
-                                    </div>
-                                    <p class="text-secondary small mb-3 flex-grow-1" style="line-height: 1.6;">
-                                        "{!! nl2br(e($fb['message'])) !!}"
-                                    </p>
-                                    <div class="pt-2 border-top text-muted" style="font-size: 0.75rem;">
-                                        Dikirim pada: {{ formatTanggalIndo($fb['created_at']) }}
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            @endif
         </div>
     </main>
 </div>

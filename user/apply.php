@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 requireRole('user');
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $nik = currentUser()['nik'];
 $user = loadUserProfile($pdo, $nik);   // akun + data pelamar (pendidikan, alamat, dll.)
 
@@ -10,10 +11,9 @@ $jobId = isset($_GET['job_id']) ? (int)$_GET['job_id'] : 0;
 
 // Fetch job details
 $stmt = $pdo->prepare("
-    SELECT j.*, d.nama_divisi, c.nama_company, c.id_company
+    SELECT j.*, d.nama_divisi
     FROM job j
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE j.id_job = ? AND j.status = 'Open' AND j.deadline >= CURDATE()
 ");   // lowongan yang sudah lewat deadline tidak bisa dilamar
 $stmt->execute([$jobId]);
@@ -148,7 +148,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <span class="badge bg-primary-light text-primary mb-2"><?= htmlspecialchars($job['job_type']) ?></span>
                                 <h4 class="fw-bold text-dark mb-1"><?= htmlspecialchars($job['nama_job']) ?></h4>
                                 <div class="text-muted small">
-                                    <i class="bi bi-building me-1"></i> <?= htmlspecialchars($job['nama_company']) ?> &bull; 
+                                    <i class="bi bi-building me-1"></i> <?= htmlspecialchars($company['nama_company']) ?> &bull; 
                                     <i class="bi bi-diagram-3 me-1 ms-2"></i> <?= htmlspecialchars($job['nama_divisi']) ?> &bull; 
                                     <i class="bi bi-laptop me-1 ms-2"></i> <?= htmlspecialchars($job['sistem_kerja']) ?>
                                 </div>

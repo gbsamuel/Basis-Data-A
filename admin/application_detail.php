@@ -15,7 +15,6 @@ $stmt = $pdo->prepare("
            CONCAT(p.jenjang_pendidikan, ' ', p.jurusan) AS pendidikan_terakhir, p.institusi, p.status_pendidikan, p.tahun_lulus, p.alamat as alamat_kandidat,
            j.nama_job, j.job_type, j.sistem_kerja, j.salary_min, j.salary_max, j.id_job, j.id_division, j.pic_nik,
            (SELECT nama FROM user_all WHERE nik = j.pic_nik) AS nama_pic,
-           c.id_company, c.nama_company, c.alamat as alamat_company, c.email_corporate,
            d.nama_divisi,
            (SELECT id_loa FROM loa l WHERE l.id_application = a.id_application) as loa_id
     FROM application a
@@ -23,7 +22,6 @@ $stmt = $pdo->prepare("
     JOIN pelamar p ON p.nik = u.nik
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE a.id_application = ?
 ");
 $stmt->execute([$appId]);
@@ -87,10 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_status'
             $stmtLoaCheck = $pdo->prepare("SELECT id_loa FROM loa WHERE id_application = ?");
             $stmtLoaCheck->execute([$appId]);
             if (!$stmtLoaCheck->fetch()) {
-                $compInit = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $app['nama_company']), 0, 3));
+                $compInit = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', getCompanyProfile()['nama_company']), 0, 3));
                 $loaNumber = "LOA/{$compInit}-HC/" . date('Y') . "/" . strtoupper(date('M')) . "/" . str_pad($appId, 4, '0', STR_PAD_LEFT);
                 $joinDate = date('Y-m-d', strtotime('+14 days'));
-                $signer = getSystemSetting($pdo, 'loa_authorized_signer', 'Dr. Hendra Gunawan, S.E., M.M. (VP Human Capital)');
+                $signer = getSetting('loa_authorized_signer', 'Dr. Hendra Gunawan, S.E., M.M. (VP Human Capital)');
 
                 $stmtNewLoa = $pdo->prepare("
                     INSERT INTO loa (id_application, loa_number, issue_date, join_date, position, division, status, authorized_by, notes)

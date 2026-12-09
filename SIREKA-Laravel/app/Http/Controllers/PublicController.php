@@ -13,16 +13,15 @@ class PublicController extends Controller
     /** index.php */
     public function home()
     {
-        $company = DB::selectOne('SELECT * FROM company WHERE id_company = 1 LIMIT 1');
+        $company = getCompanyProfile();
         $companyName = $company['nama_company'] ?? 'PT Solusi Teknologi Nusantara';
 
         // Get featured open jobs
         $featuredJobs = DB::select("
-            SELECT j.*, d.nama_divisi, c.nama_company,
+            SELECT j.*, d.nama_divisi,
                    (SELECT COUNT(*) FROM application a WHERE a.id_job = j.id_job) as total_applicants
             FROM job j
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE j.status = 'Open'
             ORDER BY j.created_at DESC
             LIMIT 6
@@ -45,19 +44,17 @@ class PublicController extends Controller
     /** about.php */
     public function about()
     {
-        // Get company profile
-        $company = DB::selectOne('SELECT * FROM company WHERE id_company = 1 LIMIT 1');
+        $company = getCompanyProfile();
 
         // Semua divisi di perusahaan (bukan hanya yang sedang membuka lowongan)
         $divisions = DB::select('
             SELECT * FROM division
-            WHERE id_company = 1
             ORDER BY nama_divisi ASC
         ');
 
         // Angka untuk section "SIREKA by the Numbers", diambil langsung dari database
         $totalOpenJobs = DB::scalar("SELECT COUNT(*) FROM job WHERE status = 'Open'");
-        $totalDivisions = DB::scalar('SELECT COUNT(*) FROM division WHERE id_company = 1');
+        $totalDivisions = DB::scalar('SELECT COUNT(*) FROM division');
         $totalApplicants = DB::scalar("SELECT COUNT(*) FROM user_all WHERE role = 'user'");
 
         // Data tim dan galeri (placeholder, ubah di config/about.php)
@@ -79,7 +76,7 @@ class PublicController extends Controller
     /** jobs.php */
     public function jobs(Request $request)
     {
-        $company = DB::selectOne('SELECT * FROM company WHERE id_company = 1 LIMIT 1');
+        $company = getCompanyProfile();
         $companyName = $company['nama_company'] ?? 'PT Solusi Teknologi Nusantara';
 
         $user = currentUser();
@@ -92,11 +89,10 @@ class PublicController extends Controller
 
         // Build query
         $sql = '
-            SELECT j.*, d.nama_divisi, c.nama_company, c.id_company,
+            SELECT j.*, d.nama_divisi,
                    (SELECT COUNT(*) FROM application a WHERE a.id_job = j.id_job) AS total_applicants
             FROM job j
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE 1=1
         ';
         $params = [];
@@ -124,7 +120,7 @@ class PublicController extends Controller
         $jobs = DB::select($sql, $params);
 
         // Get divisions list for filter
-        $divisions = DB::select('SELECT id_division, nama_divisi FROM division WHERE id_company = 1 ORDER BY nama_divisi ASC');
+        $divisions = DB::select('SELECT id_division, nama_divisi FROM division ORDER BY nama_divisi ASC');
 
         return view('public.jobs', [
             'pageTitle' => 'Eksplorasi Lowongan IT - '.$companyName,
@@ -145,10 +141,9 @@ class PublicController extends Controller
         $jobId = (int) $request->query('id', 0);
 
         $job = DB::selectOne('
-            SELECT j.*, d.nama_divisi, c.nama_company, c.alamat as alamat_company, c.industri, c.email_corporate, c.no_telepon as telp_company
+            SELECT j.*, d.nama_divisi
             FROM job j
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE j.id_job = ?
         ', [$jobId]);
 
@@ -178,7 +173,7 @@ class PublicController extends Controller
         $skillsDetail = getJobSkillsDetail($userNik, $jobId);
 
         return view('public.job_detail', [
-            'pageTitle' => htmlspecialchars($job['nama_job']).' - '.htmlspecialchars($job['nama_company']),
+            'pageTitle' => htmlspecialchars($job['nama_job']).' - '.htmlspecialchars(getCompanyProfile()['nama_company']),
             'activePage' => 'jobs',
             'jobId' => $jobId,
             'job' => $job,
@@ -197,8 +192,8 @@ class PublicController extends Controller
         return view('public.helpdesk', [
             'pageTitle' => 'Helpdesk Rekrutmen - SIREKA',
             'activePage' => 'helpdesk',
-            'waNumber' => getSystemSetting('helpdesk_whatsapp', '6281234567890'),
-            'helpdeskEmail' => getSystemSetting('helpdesk_email', 'recruitment.support@sireka.id'),
+            'waNumber' => getSetting('helpdesk_whatsapp', '6281234567890'),
+            'helpdeskEmail' => getSetting('helpdesk_email', 'recruitment.support@sireka.id'),
         ]);
     }
 }

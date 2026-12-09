@@ -21,10 +21,10 @@ class DivisionController extends Controller
 
             if (! empty($nama)) {
                 if ($idDivision > 0) {
-                    DB::update('UPDATE division SET id_company = 1, nama_divisi = ?, deskripsi = ? WHERE id_division = ?', [$nama, $deskripsi, $idDivision]);
+                    DB::update('UPDATE division SET nama_divisi = ?, deskripsi = ? WHERE id_division = ?', [$nama, $deskripsi, $idDivision]);
                     setFlash('success', 'Data divisi IT berhasil diperbarui.');
                 } else {
-                    DB::insert('INSERT INTO division (id_company, nama_divisi, deskripsi) VALUES (1, ?, ?)', [$nama, $deskripsi]);
+                    DB::insert('INSERT INTO division (nama_divisi, deskripsi) VALUES (?, ?)', [$nama, $deskripsi]);
                     setFlash('success', 'Divisi IT baru berhasil ditambahkan.');
                 }
             } else {
@@ -47,20 +47,16 @@ class DivisionController extends Controller
         // Handle Delete
         if ($request->query('delete') !== null) {
             $delId = (int) $request->query('delete');
-            DB::delete('DELETE FROM division WHERE id_division = ? AND id_company = 1', [$delId]);
+            DB::delete('DELETE FROM division WHERE id_division = ?', [$delId]);
             setFlash('info', 'Divisi IT berhasil dihapus beserta lowongan terkait.');
 
             return redirect()->route('admin.divisions');
         }
 
-        // Query divisions for our IT company
         $divisions = DB::select('
-            SELECT d.*, c.nama_company,
-                   COUNT(j.id_job) as total_jobs
+            SELECT d.*, COUNT(j.id_job) as total_jobs
             FROM division d
-            JOIN company c ON d.id_company = c.id_company
             LEFT JOIN job j ON j.id_division = d.id_division
-            WHERE d.id_company = 1
             GROUP BY d.id_division
             ORDER BY d.nama_divisi ASC
         ');

@@ -12,7 +12,7 @@
                 </button>
                 <div>
                     <h5 class="fw-bold mb-0">Pengaturan Sistem</h5>
-                    <small class="text-muted">Kelola profil perusahaan dan konfigurasi sistem SIREKA</small>
+                    <small class="text-muted">Profil perusahaan dan konfigurasi sistem SIREKA</small>
                 </div>
             </div>
             <a href="{{ route('about') }}" target="_blank" class="btn btn-sm btn-outline-primary">
@@ -23,6 +23,14 @@
 
         <div class="p-4">
             {!! renderFlash() !!}
+
+            <div class="alert alert-light border d-flex align-items-start gap-2 mb-4">
+                <i class="bi bi-info-circle text-primary fs-5"></i>
+                <div class="small">
+                    Profil perusahaan dan pengaturan sistem sekarang disimpan di file <code>config/sireka.php</code>, bukan di database.
+                    Untuk mengubahnya, edit file tersebut lalu muat ulang halaman.
+                </div>
+            </div>
 
             <!-- Ringkasan -->
             <div class="row g-3 mb-4">
@@ -62,87 +70,29 @@
             </div>
 
             <div class="row g-4">
-                <!-- Bagian 1: Profil Perusahaan -->
                 <div class="col-lg-7">
                     <div class="card-custom p-4 border-0 shadow-sm h-100">
                         <h5 class="fw-bold mb-1"><i class="bi bi-building text-primary me-2"></i> Profil Perusahaan</h5>
                         <p class="text-muted small border-bottom pb-3 mb-3">Ditampilkan di halaman Tentang Kami, detail lowongan, dan kop surat LoA.</p>
-
-                        <form method="POST" action="{{ route('admin.settings') }}" class="row g-3">
-@csrf
-                            <input type="hidden" name="action_save_profile" value="1">
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Nama Perusahaan <span class="text-danger">*</span></label>
-                                <input type="text" name="nama_company" class="form-control" required value="{{ $company['nama_company'] ?? '' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Sektor Industri <span class="text-danger">*</span></label>
-                                <input type="text" name="industri" class="form-control" required value="{{ $company['industri'] ?? '' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Email Resmi Rekrutmen <span class="text-danger">*</span></label>
-                                <input type="email" name="email_corporate" class="form-control" required value="{{ $company['email_corporate'] ?? '' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label small fw-semibold">Nomor Telepon Kantor</label>
-                                <input type="text" name="no_telepon" class="form-control" value="{{ $company['no_telepon'] ?? '' }}">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Alamat Kantor Pusat</label>
-                                <textarea name="alamat" rows="2" class="form-control">{{ $company['alamat'] ?? '' }}</textarea>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Deskripsi Perusahaan</label>
-                                <textarea name="deskripsi" rows="4" class="form-control">{{ $company['deskripsi'] ?? '' }}</textarea>
-                            </div>
-                            <div class="col-12 text-end">
-                                <button type="submit" class="btn btn-primary px-4 fw-bold">
-                                    <i class="bi bi-check-circle me-1"></i> Simpan Profil Perusahaan
-                                </button>
-                            </div>
-                        </form>
+                        <dl class="row mb-0 small">
+                            @foreach ($profil as $label => $value)
+                                <dt class="col-sm-4 text-muted fw-semibold">{{ $label }}</dt>
+                                <dd class="col-sm-8">{{ $value }}</dd>
+                            @endforeach
+                        </dl>
                     </div>
                 </div>
 
-                <!-- Bagian 2: Pengaturan Sistem -->
                 <div class="col-lg-5">
                     <div class="card-custom p-4 border-0 shadow-sm h-100">
                         <h5 class="fw-bold mb-1"><i class="bi bi-gear text-primary me-2"></i> Konfigurasi Sistem</h5>
                         <p class="text-muted small border-bottom pb-3 mb-3">Nama platform, kontak bantuan, dan pejabat pengesah LoA.</p>
-
-                        <form method="POST" action="{{ route('admin.settings') }}" class="row g-3">
-@csrf
-                            <input type="hidden" name="action_save_settings" value="1">
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Nama Sistem / Platform</label>
-                                <input type="text" name="platform_name" class="form-control" value="{{ $platform }}" required>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Nomor WhatsApp Helpdesk</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white"><i class="bi bi-whatsapp text-success"></i></span>
-                                    <input type="text" name="helpdesk_whatsapp" class="form-control" value="{{ $wa }}" placeholder="Contoh: 6281234567890" required>
-                                </div>
-                                <small class="text-muted">Format internasional tanpa tanda plus.</small>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Email Dukungan</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white"><i class="bi bi-envelope text-primary"></i></span>
-                                    <input type="email" name="helpdesk_email" class="form-control" value="{{ $email }}" required>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label small fw-semibold">Pejabat Pengesah LoA</label>
-                                <input type="text" name="loa_authorized_signer" class="form-control" value="{{ $signer }}" required>
-                                <small class="text-muted">Tercetak di bagian tanda tangan dokumen LoA.</small>
-                            </div>
-                            <div class="col-12 text-end">
-                                <button type="submit" class="btn btn-primary px-4 fw-bold">
-                                    <i class="bi bi-save me-1"></i> Simpan Pengaturan
-                                </button>
-                            </div>
-                        </form>
+                        <dl class="row mb-0 small">
+                            @foreach ($settings as $label => $value)
+                                <dt class="col-sm-5 text-muted fw-semibold">{{ $label }}</dt>
+                                <dd class="col-sm-7">{{ $value }}</dd>
+                            @endforeach
+                        </dl>
                     </div>
                 </div>
             </div>

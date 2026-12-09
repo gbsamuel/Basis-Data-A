@@ -68,12 +68,6 @@ $user = currentUser();
                 <span>Layanan Keluhan</span>
             </a>
         </li>
-        <li class="sidebar-item">
-            <a href="<?= BASE_URL ?>/user/feedback.php" class="sidebar-link <?= $activeSidebar === 'feedback' ? 'active' : '' ?>">
-                <i class="bi bi-star"></i>
-                <span>Beri Penilaian</span>
-            </a>
-        </li>
     </ul>
 
     <div class="p-3 border-top mt-auto">

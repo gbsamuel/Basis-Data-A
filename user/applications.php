@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 requireRole('user');
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $user = currentUser();
 $nik = $user['nik'];
 
@@ -12,13 +13,12 @@ $activeSidebar = 'applications';
 $statusFilter = trim($_GET['status'] ?? '');
 
 $sql = "
-    SELECT a.*, j.nama_job, j.job_type, j.sistem_kerja, c.nama_company, d.nama_divisi,
+    SELECT a.*, j.nama_job, j.job_type, j.sistem_kerja, d.nama_divisi,
            (SELECT COUNT(*) FROM interview i WHERE i.id_application = a.id_application AND i.status = 'Scheduled') as has_interview,
            (SELECT id_loa FROM loa l WHERE l.id_application = a.id_application) as loa_id
     FROM application a
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE a.nik = ?
 ";
 $params = [$nik];
@@ -112,7 +112,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <td>
                                             <div class="fw-bold text-dark"><?= htmlspecialchars($app['nama_job']) ?></div>
                                             <div class="small text-muted">
-                                                <i class="bi bi-building me-1"></i> <?= htmlspecialchars($app['nama_company']) ?> &bull; <?= htmlspecialchars($app['nama_divisi']) ?>
+                                                <i class="bi bi-building me-1"></i> <?= htmlspecialchars($company['nama_company']) ?> &bull; <?= htmlspecialchars($app['nama_divisi']) ?>
                                             </div>
                                             <small class="badge bg-light text-muted border mt-1"><?= htmlspecialchars($app['job_type']) ?></small>
                                         </td>

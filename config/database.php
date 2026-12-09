@@ -68,15 +68,18 @@ function getDB() {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ];
-            if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
-                $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
-            } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
-                $options[PDO::MYSQL_ATTR_SSL_CA] = true;
-            }
-            if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
-                $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
-            } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            // TiDB Cloud wajib SSL; MySQL XAMPP lokal tidak memakai SSL
+            if (strpos(DB_HOST, 'tidbcloud.com') !== false) {
+                if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
+                    $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
+                } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                    $options[PDO::MYSQL_ATTR_SSL_CA] = true;
+                }
+                if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+                }
             }
             $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
         } catch (Throwable $e) {
@@ -331,17 +334,22 @@ function formatRupiah($nominal) {
 }
 
 /**
- * Get system setting
+ * Profil perusahaan dan pengaturan aplikasi (config/app.php)
  */
-function getSystemSetting($pdo, $key, $default = '') {
-    try {
-        $stmt = $pdo->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-        $stmt->execute([$key]);
-        $val = $stmt->fetchColumn();
-        return $val !== false ? $val : $default;
-    } catch (Exception $e) {
-        return $default;
+function appConfig() {
+    static $config = null;
+    if ($config === null) {
+        $config = require __DIR__ . '/app.php';
     }
+    return $config;
+}
+
+function getCompanyProfile() {
+    return appConfig()['company'];
+}
+
+function getSetting($key, $default = '') {
+    return appConfig()['settings'][$key] ?? $default;
 }
 
 /**

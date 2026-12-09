@@ -5,8 +5,8 @@ $pdo = getDB();
 $pageTitle = 'Helpdesk Rekrutmen - SIREKA';
 $activePage = 'helpdesk';
 
-$waNumber = getSystemSetting($pdo, 'helpdesk_whatsapp', '6281234567890');
-$helpdeskEmail = getSystemSetting($pdo, 'helpdesk_email', 'recruitment.support@sireka.id');
+$waNumber = getSetting('helpdesk_whatsapp', '6281234567890');
+$helpdeskEmail = getSetting('helpdesk_email', 'recruitment.support@sireka.id');
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';

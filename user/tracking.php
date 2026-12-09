@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 requireRole('user');
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $user = currentUser();
 $nik = $user['nik'];
 
@@ -11,11 +12,10 @@ $appId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 // Fetch application and verify ownership
 $stmt = $pdo->prepare("
     SELECT a.*, j.nama_job, j.job_type, j.sistem_kerja, j.salary_min, j.salary_max,
-           c.nama_company, c.alamat as alamat_company, d.nama_divisi
+           d.nama_divisi
     FROM application a
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE a.id_application = ? AND a.nik = ?
 ");
 $stmt->execute([$appId, $nik]);
@@ -112,7 +112,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                         <h3 class="fw-bold text-dark mb-1"><?= htmlspecialchars($app['nama_job']) ?></h3>
                         <div class="text-muted small">
-                            <i class="bi bi-building me-1"></i> <strong><?= htmlspecialchars($app['nama_company']) ?></strong> &bull; 
+                            <i class="bi bi-building me-1"></i> <strong><?= htmlspecialchars($company['nama_company']) ?></strong> &bull; 
                             <i class="bi bi-diagram-3 me-1 ms-2"></i> <?= htmlspecialchars($app['nama_divisi']) ?> &bull; 
                             <i class="bi bi-calendar-check me-1 ms-2"></i> Diajukan: <?= formatTanggalIndo($app['applied_at']) ?>
                         </div>
@@ -138,7 +138,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="badge bg-success text-white mb-2">PENGUMUMAN RESMI</span>
                             <h4 class="fw-bold text-success mb-1">Selamat! Anda Dinyatakan Diterima</h4>
                             <p class="text-dark small mb-0">
-                                Selamat bergabung di <strong><?= htmlspecialchars($app['nama_company']) ?></strong> sebagai <strong><?= htmlspecialchars($app['nama_job']) ?></strong>. Dokumen Surat Penerimaan Kerja Resmi (Letter of Acceptance) telah diterbitkan.
+                                Selamat bergabung di <strong><?= htmlspecialchars($company['nama_company']) ?></strong> sebagai <strong><?= htmlspecialchars($app['nama_job']) ?></strong>. Dokumen Surat Penerimaan Kerja Resmi (Letter of Acceptance) telah diterbitkan.
                             </p>
                         </div>
                         <div class="col-md-4 text-md-end mt-3 mt-md-0">

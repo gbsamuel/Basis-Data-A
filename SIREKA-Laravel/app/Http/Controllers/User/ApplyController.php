@@ -18,10 +18,9 @@ class ApplyController extends Controller
 
         // Fetch job details (lowongan yang sudah lewat deadline tidak bisa dilamar)
         $job = DB::selectOne("
-            SELECT j.*, d.nama_divisi, c.nama_company, c.id_company
+            SELECT j.*, d.nama_divisi
             FROM job j
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE j.id_job = ? AND j.status = 'Open' AND j.deadline >= CURDATE()
         ", [$jobId]);
 

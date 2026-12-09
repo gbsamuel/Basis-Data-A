@@ -47,7 +47,6 @@ Route::prefix('user')->name('user.')->group(function () {
         Route::get('/tracking', [User\TrackingController::class, 'index'])->name('tracking');
         Route::get('/interview', [User\InterviewController::class, 'index'])->name('interview');
         Route::match(['get', 'post'], '/complaint', [User\ComplaintController::class, 'index'])->name('complaint');
-        Route::match(['get', 'post'], '/feedback', [User\FeedbackController::class, 'index'])->name('feedback');
         Route::match(['get', 'post'], '/profile', [User\ProfileController::class, 'index'])->name('profile');
         // Talent pool adalah data internal HR, jadi tidak ditampilkan ke pelamar.
         Route::get('/talent_pool', fn () => redirect()->route('user.dashboard'))->name('talent_pool');
@@ -74,14 +73,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Khusus admin (data perusahaan, sistem, dan akun)
     Route::middleware('role:admin')->group(function () {
-        Route::match(['get', 'post'], '/settings', [Admin\SettingsController::class, 'index'])->name('settings');
+        Route::get('/settings', [Admin\SettingsController::class, 'index'])->name('settings');
         Route::match(['get', 'post'], '/users', [Admin\UserController::class, 'index'])->name('users');
         Route::match(['get', 'post'], '/divisions', [Admin\DivisionController::class, 'index'])->name('divisions');
         Route::match(['get', 'post'], '/complaints', [Admin\ComplaintController::class, 'index'])->name('complaints');
         // Profil Perusahaan sudah digabung ke halaman Pengaturan Sistem
         Route::get('/companies', fn () => redirect()->route('admin.settings'))->name('companies');
-        // Halaman feedback sudah digabung ke halaman Keluhan & Feedback (tab "Ulasan & Feedback")
-        Route::get('/feedback', fn () => redirect(route('admin.complaints').'?tab=feedback'))->name('feedback');
     });
 
     Route::match(['get', 'post'], '/profile', [Admin\ProfileController::class, 'index'])

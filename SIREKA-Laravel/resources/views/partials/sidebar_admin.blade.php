@@ -55,7 +55,7 @@ $user = currentUser();
         <li class="sidebar-item">
             <a href="{{ route('admin.complaints') }}" class="sidebar-link {{ $activeSidebar === 'complaints' ? 'active' : '' }}">
                 <i class="bi bi-chat-left-dots"></i>
-                <span>Keluhan & Feedback</span>
+                <span>Keluhan Pelamar</span>
             </a>
         </li>
         @else

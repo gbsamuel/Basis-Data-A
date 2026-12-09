@@ -56,7 +56,7 @@
                     @foreach ($upcomingInterviews as $itw)
                         <div class="p-3 bg-white rounded-3 mt-2 border d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                             <div>
-                                <div class="fw-bold text-dark">{{ $itw['nama_job'] }} - {{ $itw['nama_company'] }}</div>
+                                <div class="fw-bold text-dark">{{ $itw['nama_job'] }} - {{ $company['nama_company'] }}</div>
                                 <div class="text-muted small">
                                     <i class="bi bi-calendar-check me-1 text-primary"></i> {{ formatTanggalIndo($itw['tanggal']) }} &bull; 
                                     <i class="bi bi-clock me-1 text-primary"></i> {{ substr($itw['waktu'], 0, 5) }} WIB &bull; 
@@ -174,7 +174,7 @@
                                             <small class="badge bg-light text-muted border">{{ $app['job_type'] }}</small>
                                         </td>
                                         <td>
-                                            <div class="fw-semibold text-secondary">{{ $app['nama_company'] }}</div>
+                                            <div class="fw-semibold text-secondary">{{ $company['nama_company'] }}</div>
                                             <small class="text-muted">{{ $app['nama_divisi'] }}</small>
                                         </td>
                                         <td class="small text-muted">

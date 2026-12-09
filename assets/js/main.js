@@ -75,31 +75,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 
-    // 3. Dynamic Company -> Division selector for forms
-    const companySelect = document.getElementById('filter_company');
-    const divisionSelect = document.getElementById('filter_division');
-    
-    if (companySelect && divisionSelect) {
-        companySelect.addEventListener('change', function() {
-            const selectedCompany = this.value;
-            const options = divisionSelect.querySelectorAll('option');
-            
-            options.forEach(option => {
-                if (!option.value) return; // keep "Semua Divisi"
-                const optionCompany = option.getAttribute('data-company');
-                if (!selectedCompany || optionCompany === selectedCompany) {
-                    option.style.display = '';
-                } else {
-                    option.style.display = 'none';
-                }
-            });
-            
-            // Reset to first option
-            divisionSelect.selectedIndex = 0;
-        });
-    }
-
-    // 4. Object Scroll Move & Stagger Animation System (Atas & Bawah)
+    // 3. Object Scroll Move & Stagger Animation System (Atas & Bawah)
     initScrollAnimations();
 });
 

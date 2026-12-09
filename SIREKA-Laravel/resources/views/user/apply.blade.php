@@ -33,7 +33,7 @@
                                 <span class="badge bg-primary-light text-primary mb-2">{{ $job['job_type'] }}</span>
                                 <h4 class="fw-bold text-dark mb-1">{{ $job['nama_job'] }}</h4>
                                 <div class="text-muted small">
-                                    <i class="bi bi-building me-1"></i> {{ $job['nama_company'] }} &bull; 
+                                    <i class="bi bi-building me-1"></i> {{ $company['nama_company'] }} &bull; 
                                     <i class="bi bi-diagram-3 me-1 ms-2"></i> {{ $job['nama_divisi'] }} &bull; 
                                     <i class="bi bi-laptop me-1 ms-2"></i> {{ $job['sistem_kerja'] }}
                                 </div>

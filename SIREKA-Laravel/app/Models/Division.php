@@ -18,11 +18,6 @@ class Division extends Model
 
     protected $guarded = [];
 
-    public function company()
-    {
-        return $this->belongsTo(Company::class, 'id_company', 'id_company');
-    }
-
     public function jobs()
     {
         return $this->hasMany(Job::class, 'id_division', 'id_division');

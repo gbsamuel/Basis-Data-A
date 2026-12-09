@@ -76,7 +76,7 @@
                                         <td>
                                             <div class="fw-bold text-dark">{{ $app['nama_job'] }}</div>
                                             <div class="small text-muted">
-                                                <i class="bi bi-building me-1"></i> {{ $app['nama_company'] }} &bull; {{ $app['nama_divisi'] }}
+                                                <i class="bi bi-building me-1"></i> {{ $company['nama_company'] }} &bull; {{ $app['nama_divisi'] }}
                                             </div>
                                             <small class="badge bg-light text-muted border mt-1">{{ $app['job_type'] }}</small>
                                         </td>

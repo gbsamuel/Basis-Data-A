@@ -309,19 +309,23 @@ if (! function_exists('formatRupiah')) {
     }
 }
 
-if (! function_exists('getSystemSetting')) {
+if (! function_exists('getCompanyProfile')) {
     /**
-     * Get system setting
+     * Profil perusahaan (config/sireka.php)
      */
-    function getSystemSetting($key, $default = '')
+    function getCompanyProfile()
     {
-        try {
-            $val = DB::scalar('SELECT setting_value FROM system_settings WHERE setting_key = ?', [$key]);
+        return config('sireka.company');
+    }
+}
 
-            return $val !== null ? $val : $default;
-        } catch (Exception $e) {
-            return $default;
-        }
+if (! function_exists('getSetting')) {
+    /**
+     * Pengaturan aplikasi (config/sireka.php)
+     */
+    function getSetting($key, $default = '')
+    {
+        return config('sireka.settings.'.$key, $default);
     }
 }
 

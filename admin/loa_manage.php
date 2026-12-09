@@ -8,14 +8,12 @@ $activeSidebar = 'loa';
 
 // Fetch all LoAs
 $stmt = $pdo->query("
-    SELECT l.*, a.id_application, u.nama as nama_kandidat, u.nik, u.email,
-           c.nama_company
+    SELECT l.*, a.id_application, u.nama as nama_kandidat, u.nik, u.email
     FROM loa l
     JOIN application a ON l.id_application = a.id_application
     JOIN user_all u ON a.nik = u.nik
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     ORDER BY l.issue_date DESC
 ");
 $loas = $stmt->fetchAll();

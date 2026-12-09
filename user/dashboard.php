@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 requireRole('user');
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $user = currentUser();
 $nik = $user['nik'];
 
@@ -24,11 +25,10 @@ $counts = $stmtCounts->fetch();
 
 // Get recent applications
 $stmtRecent = $pdo->prepare("
-    SELECT a.*, j.nama_job, j.job_type, c.nama_company, d.nama_divisi
+    SELECT a.*, j.nama_job, j.job_type, d.nama_divisi
     FROM application a
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     WHERE a.nik = ?
     ORDER BY a.applied_at DESC
     LIMIT 5
@@ -38,12 +38,11 @@ $recentApps = $stmtRecent->fetchAll();
 
 // Get upcoming interviews
 $stmtInterviews = $pdo->prepare("
-    SELECT i.*, j.nama_job, c.nama_company, COALESCE(itw.nama, 'HR (akun sudah dihapus)') as nama_interviewer
+    SELECT i.*, j.nama_job, COALESCE(itw.nama, 'HR (akun sudah dihapus)') as nama_interviewer
     FROM interview i
     JOIN application a ON i.id_application = a.id_application
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     LEFT JOIN user_all itw ON itw.nik = i.interviewer_nik   -- pewawancara = akun HR
     LEFT JOIN staff itws ON itws.nik = i.interviewer_nik
     WHERE a.nik = ? AND i.status = 'Scheduled' AND i.tanggal >= CURDATE()
@@ -116,7 +115,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php foreach ($upcomingInterviews as $itw): ?>
                         <div class="p-3 bg-white rounded-3 mt-2 border d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                             <div>
-                                <div class="fw-bold text-dark"><?= htmlspecialchars($itw['nama_job']) ?> - <?= htmlspecialchars($itw['nama_company']) ?></div>
+                                <div class="fw-bold text-dark"><?= htmlspecialchars($itw['nama_job']) ?> - <?= htmlspecialchars($company['nama_company']) ?></div>
                                 <div class="text-muted small">
                                     <i class="bi bi-calendar-check me-1 text-primary"></i> <?= formatTanggalIndo($itw['tanggal']) ?> &bull; 
                                     <i class="bi bi-clock me-1 text-primary"></i> <?= substr($itw['waktu'], 0, 5) ?> WIB &bull; 
@@ -234,7 +233,7 @@ require_once __DIR__ . '/../includes/header.php';
                                             <small class="badge bg-light text-muted border"><?= htmlspecialchars($app['job_type']) ?></small>
                                         </td>
                                         <td>
-                                            <div class="fw-semibold text-secondary"><?= htmlspecialchars($app['nama_company']) ?></div>
+                                            <div class="fw-semibold text-secondary"><?= htmlspecialchars($company['nama_company']) ?></div>
                                             <small class="text-muted"><?= htmlspecialchars($app['nama_divisi']) ?></small>
                                         </td>
                                         <td class="small text-muted">

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 requireRole('user');
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $user = currentUser();
 $nik = $user['nik'];
 
@@ -10,13 +11,12 @@ $pageTitle = 'Jadwal Interview Saya - SIREKA';
 $activeSidebar = 'interview';
 
 $stmt = $pdo->prepare("
-    SELECT i.*, j.nama_job, j.job_type, c.nama_company, c.alamat as alamat_company, d.nama_divisi,
+    SELECT i.*, j.nama_job, j.job_type, d.nama_divisi,
            COALESCE(itw.nama, 'HR (akun sudah dihapus)') as nama_interviewer, itws.jabatan as jabatan_interviewer, itw.email as email_interviewer
     FROM interview i
     JOIN application a ON i.id_application = a.id_application
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    JOIN company c ON d.id_company = c.id_company
     LEFT JOIN user_all itw ON itw.nik = i.interviewer_nik   -- pewawancara = akun HR
     LEFT JOIN staff itws ON itws.nik = i.interviewer_nik
     WHERE a.nik = ?
@@ -70,7 +70,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 </div>
                                 <h5 class="fw-bold text-dark mb-1"><?= htmlspecialchars($itw['nama_job']) ?></h5>
                                 <div class="text-muted small mb-3">
-                                    <i class="bi bi-building me-1"></i> <?= htmlspecialchars($itw['nama_company']) ?> &bull; <?= htmlspecialchars($itw['nama_divisi']) ?>
+                                    <i class="bi bi-building me-1"></i> <?= htmlspecialchars($company['nama_company']) ?> &bull; <?= htmlspecialchars($itw['nama_divisi']) ?>
                                 </div>
 
                                 <div class="p-3 bg-light rounded-3 mb-3 small border">

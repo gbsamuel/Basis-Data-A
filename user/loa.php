@@ -3,6 +3,7 @@ require_once __DIR__ . '/../config/database.php';
 requireRole(['user', 'hr']); // pelamar melihat LoA miliknya, HR boleh mencetak LoA semua kandidat
 
 $pdo = getDB();
+$company = getCompanyProfile();
 $user = currentUser();
 $nik = $user['nik'];
 
@@ -32,13 +33,11 @@ if ($appId > 0) {
     $stmt = $pdo->prepare("
         SELECT l.*, a.applied_at, a.current_status, 
                j.nama_job, j.job_type, j.sistem_kerja,
-               c.nama_company, c.alamat as alamat_company, c.email_corporate, c.no_telepon as telp_company, c.industri,
                u.nama as nama_kandidat, u.nik, u.email as email_kandidat, u.no_telepon as telp_kandidat, p.alamat as alamat_kandidat
         FROM loa l
         JOIN application a ON l.id_application = a.id_application
         JOIN job j ON a.id_job = j.id_job
         JOIN division d ON j.id_division = d.id_division
-        JOIN company c ON d.id_company = c.id_company
         JOIN user_all u ON a.nik = u.nik
         JOIN pelamar p ON p.nik = u.nik
         WHERE l.id_application = ? AND (a.nik = ? OR ? = 1)
@@ -50,13 +49,11 @@ if ($appId > 0) {
     $stmt = $pdo->prepare("
         SELECT l.*, a.applied_at, a.current_status, 
                j.nama_job, j.job_type, j.sistem_kerja,
-               c.nama_company, c.alamat as alamat_company, c.email_corporate, c.no_telepon as telp_company, c.industri,
                u.nama as nama_kandidat, u.nik, u.email as email_kandidat, u.no_telepon as telp_kandidat, p.alamat as alamat_kandidat
         FROM loa l
         JOIN application a ON l.id_application = a.id_application
         JOIN job j ON a.id_job = j.id_job
         JOIN division d ON j.id_division = d.id_division
-        JOIN company c ON d.id_company = c.id_company
         JOIN user_all u ON a.nik = u.nik
         JOIN pelamar p ON p.nik = u.nik
         WHERE a.nik = ?
@@ -116,10 +113,10 @@ require_once __DIR__ . '/../includes/header.php';
             <!-- Company Letterhead (Kop Surat) -->
             <div class="loa-header d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="fw-bold text-dark mb-1 text-uppercase"><?= htmlspecialchars($loa['nama_company']) ?></h3>
+                    <h3 class="fw-bold text-dark mb-1 text-uppercase"><?= htmlspecialchars($company['nama_company']) ?></h3>
                     <div class="text-secondary small">
-                        <?= htmlspecialchars($loa['alamat_company']) ?><br>
-                        Email: <?= htmlspecialchars($loa['email_corporate']) ?> | Telp: <?= htmlspecialchars($loa['telp_company']) ?>
+                        <?= htmlspecialchars($company['alamat']) ?><br>
+                        Email: <?= htmlspecialchars($company['email_corporate']) ?> | Telp: <?= htmlspecialchars($company['no_telepon']) ?>
                     </div>
                 </div>
                 <div class="text-end">
@@ -145,7 +142,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <p>Dengan hormat,</p>
 
                 <p>
-                    Sehubungan dengan seluruh rangkaian tahapan seleksi rekrutmen dan wawancara yang telah Anda ikuti melalui platform <strong>SIREKA (Sistem Informasi Rekrutmen & Kandidat)</strong>, manajemen <strong><?= htmlspecialchars($loa['nama_company']) ?></strong> dengan bangga memberitahukan bahwa Anda dinyatakan:
+                    Sehubungan dengan seluruh rangkaian tahapan seleksi rekrutmen dan wawancara yang telah Anda ikuti melalui platform <strong>SIREKA (Sistem Informasi Rekrutmen & Kandidat)</strong>, manajemen <strong><?= htmlspecialchars($company['nama_company']) ?></strong> dengan bangga memberitahukan bahwa Anda dinyatakan:
                 </p>
 
                 <div class="text-center my-3 p-3 bg-light border rounded">
@@ -194,7 +191,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="text-center" style="width: 280px;">
                     <div class="small text-muted mb-1">Jakarta, <?= formatTanggalIndo($loa['issue_date']) ?></div>
-                    <div class="small text-muted mb-4"><?= htmlspecialchars($loa['nama_company']) ?></div>
+                    <div class="small text-muted mb-4"><?= htmlspecialchars($company['nama_company']) ?></div>
                     <div class="badge bg-success-subtle text-success border border-success mb-2 px-2 py-1 small">
                         <i class="bi bi-patch-check-fill me-1"></i> VERIFIED DIGITAL LoA
                     </div>

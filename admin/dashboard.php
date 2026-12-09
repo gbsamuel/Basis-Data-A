@@ -56,7 +56,6 @@ $stmtRecent = $pdo->query("
     JOIN user_all u ON a.nik = u.nik
     JOIN job j ON a.id_job = j.id_job
     JOIN division d ON j.id_division = d.id_division
-    WHERE d.id_company = 1
     ORDER BY a.applied_at DESC
     LIMIT 6
 ");

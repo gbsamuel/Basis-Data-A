@@ -46,10 +46,10 @@
             <!-- Company Letterhead (Kop Surat) -->
             <div class="loa-header d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="fw-bold text-dark mb-1 text-uppercase">{{ $loa['nama_company'] }}</h3>
+                    <h3 class="fw-bold text-dark mb-1 text-uppercase">{{ $company['nama_company'] }}</h3>
                     <div class="text-secondary small">
-                        {{ $loa['alamat_company'] }}<br>
-                        Email: {{ $loa['email_corporate'] }} | Telp: {{ $loa['telp_company'] }}
+                        {{ $company['alamat'] }}<br>
+                        Email: {{ $company['email_corporate'] }} | Telp: {{ $company['no_telepon'] }}
                     </div>
                 </div>
                 <div class="text-end">
@@ -75,7 +75,7 @@
                 <p>Dengan hormat,</p>
 
                 <p>
-                    Sehubungan dengan seluruh rangkaian tahapan seleksi rekrutmen dan wawancara yang telah Anda ikuti melalui platform <strong>SIREKA (Sistem Informasi Rekrutmen & Kandidat)</strong>, manajemen <strong>{{ $loa['nama_company'] }}</strong> dengan bangga memberitahukan bahwa Anda dinyatakan:
+                    Sehubungan dengan seluruh rangkaian tahapan seleksi rekrutmen dan wawancara yang telah Anda ikuti melalui platform <strong>SIREKA (Sistem Informasi Rekrutmen & Kandidat)</strong>, manajemen <strong>{{ $company['nama_company'] }}</strong> dengan bangga memberitahukan bahwa Anda dinyatakan:
                 </p>
 
                 <div class="text-center my-3 p-3 bg-light border rounded">
@@ -124,7 +124,7 @@
 
                 <div class="text-center" style="width: 280px;">
                     <div class="small text-muted mb-1">Jakarta, {{ formatTanggalIndo($loa['issue_date']) }}</div>
-                    <div class="small text-muted mb-4">{{ $loa['nama_company'] }}</div>
+                    <div class="small text-muted mb-4">{{ $company['nama_company'] }}</div>
                     <div class="badge bg-success-subtle text-success border border-success mb-2 px-2 py-1 small">
                         <i class="bi bi-patch-check-fill me-1"></i> VERIFIED DIGITAL LoA
                     </div>

@@ -34,13 +34,12 @@ class InterviewController extends Controller
         // Fetch interviews
         $interviews = DB::select("
             SELECT i.*, a.id_application, u.nama as nama_kandidat, u.email as email_kandidat, u.no_telepon as telp_kandidat,
-                   j.nama_job, j.pic_nik, c.nama_company, COALESCE(itw.nama, 'HR (akun sudah dihapus)') as nama_interviewer
+                   j.nama_job, j.pic_nik, COALESCE(itw.nama, 'HR (akun sudah dihapus)') as nama_interviewer
             FROM interview i
             JOIN application a ON i.id_application = a.id_application
             JOIN user_all u ON a.nik = u.nik
             JOIN job j ON a.id_job = j.id_job
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             LEFT JOIN user_all itw ON itw.nik = i.interviewer_nik   -- pewawancara = akun HR
             LEFT JOIN staff itws ON itws.nik = i.interviewer_nik
             ORDER BY i.tanggal DESC, i.waktu DESC

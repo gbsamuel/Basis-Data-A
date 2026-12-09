@@ -20,14 +20,13 @@ class ApplicationController extends Controller
 
         $sql = "
             SELECT a.*, u.nama as nama_kandidat, u.nik, u.email as email_kandidat, u.no_telepon, CONCAT(p.jenjang_pendidikan, ' ', p.jurusan) AS pendidikan_terakhir,
-                   j.nama_job, j.job_type, j.pic_nik, c.nama_company, d.nama_divisi,
+                   j.nama_job, j.job_type, j.pic_nik, d.nama_divisi,
                    (SELECT COUNT(*) FROM interview i WHERE i.id_application = a.id_application AND i.status = 'Scheduled') as has_interview
             FROM application a
             JOIN user_all u ON a.nik = u.nik
             JOIN pelamar p ON p.nik = u.nik
             JOIN job j ON a.id_job = j.id_job
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE 1=1
         ";
         $params = [];
@@ -92,7 +91,7 @@ class ApplicationController extends Controller
                    CONCAT(p.jenjang_pendidikan, ' ', p.jurusan) AS pendidikan_terakhir, p.institusi, p.status_pendidikan, p.tahun_lulus, p.alamat as alamat_kandidat,
                    j.nama_job, j.job_type, j.sistem_kerja, j.salary_min, j.salary_max, j.id_job, j.id_division, j.pic_nik,
                    (SELECT nama FROM user_all WHERE nik = j.pic_nik) AS nama_pic,
-                   c.id_company, c.nama_company, c.alamat as alamat_company, c.email_corporate,
+                   
                    d.nama_divisi,
                    (SELECT id_loa FROM loa l WHERE l.id_application = a.id_application) as loa_id
             FROM application a
@@ -100,7 +99,6 @@ class ApplicationController extends Controller
             JOIN pelamar p ON p.nik = u.nik
             JOIN job j ON a.id_job = j.id_job
             JOIN division d ON j.id_division = d.id_division
-            JOIN company c ON d.id_company = c.id_company
             WHERE a.id_application = ?
         ", [$appId]);
 
@@ -160,10 +158,10 @@ class ApplicationController extends Controller
                 // 4. Automated action if Accepted => generate LOA if not exists
                 if ($newStatus === 'Accepted') {
                     if (! DB::selectOne('SELECT id_loa FROM loa WHERE id_application = ?', [$appId])) {
-                        $compInit = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $app['nama_company']), 0, 3));
+                        $compInit = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', getCompanyProfile()['nama_company']), 0, 3));
                         $loaNumber = "LOA/{$compInit}-HC/".date('Y').'/'.strtoupper(date('M')).'/'.str_pad($appId, 4, '0', STR_PAD_LEFT);
                         $joinDate = date('Y-m-d', strtotime('+14 days'));
-                        $signer = getSystemSetting('loa_authorized_signer', 'Dr. Hendra Gunawan, S.E., M.M. (VP Human Capital)');
+                        $signer = getSetting('loa_authorized_signer', 'Dr. Hendra Gunawan, S.E., M.M. (VP Human Capital)');
 
                         DB::insert("
                             INSERT INTO loa (id_application, loa_number, issue_date, join_date, position, division, status, authorized_by, notes)
