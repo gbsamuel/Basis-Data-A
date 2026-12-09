@@ -355,6 +355,8 @@ Di bagian atas ada filter **Tahun**, **Kuartal**, **Divisi**, dan **Tipe program
 - Grafik **perbandingan tahunan** selalu menampilkan semua tahun.
 - Filter tipe program tidak berlaku untuk keluhan, karena keluhan tidak terikat ke satu lowongan.
 
+Setiap pie chart, grafik, dan tabel punya **label cakupan** di bawah judulnya (misalnya "Semua tahun", "Tahun 2025", atau "Q1 2025", lalu divisi dan tipe program), supaya jelas data yang ditampilkan itu untuk periode apa. Label ikut berubah mengikuti filter. Grafik perbandingan tahunan selalu berlabel "Semua tahun", dan label tipe program tidak muncul di tab Keluhan karena filter itu tidak berlaku untuk keluhan.
+
 Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen tertulis di tiap potongan, total di tengah, dan keterangan di samping berisi jumlah serta persennya.
 
 ### 8.3 Isi tiap tab

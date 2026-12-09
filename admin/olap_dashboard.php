@@ -49,7 +49,35 @@ function persen($bagian, $total) {
 // Pie chart (donut) dengan keterangan: $parts = [[label, jumlah, warna potongan, warna teks persen], ...]
 // Konfigurasinya dikumpulkan per tab di $pieCharts, lalu digambar oleh Chart.js saat tab dibuka.
 $pieCharts = [];
-function renderPie($tab, $id, $judul, $satuan, array $parts) {
+
+// Cakupan data sebuah visualisasi, mengikuti filter di atas halaman.
+// $semuaTahun: visualisasi ini selalu memakai semua tahun. $tipe: filter tipe program berlaku.
+function scopeChips($semuaTahun = false, $tipe = true) {
+    global $filters;
+    $h = fn($s) => htmlspecialchars((string)$s);
+    $tahun = $filters['tahun'];
+    $kuartal = $filters['kuartal'];
+    if ($semuaTahun || ($tahun === '' && $kuartal === '')) $waktu = 'Semua tahun';
+    elseif ($tahun !== '' && $kuartal !== '') $waktu = "$kuartal $tahun";
+    elseif ($tahun !== '') $waktu = "Tahun $tahun";
+    else $waktu = "$kuartal, semua tahun";
+    $chips = [[$waktu, true], [$filters['divisi'] !== '' ? $filters['divisi'] : 'Semua divisi', $filters['divisi'] !== '']];
+    if ($tipe) $chips[] = [$filters['tipe'] !== '' ? $filters['tipe'] : 'Semua tipe program', $filters['tipe'] !== ''];
+    echo '<div class="scope-row">';
+    foreach ($chips as $i => [$text, $aktif]) {
+        echo '<span class="scope-chip' . ($i === 0 ? ' time' : '') . ($aktif && $i > 0 ? ' on' : '') . '">' . $h($text) . '</span>';
+    }
+    echo '</div>';
+}
+
+// Judul visualisasi beserta cakupan datanya
+function olapHead($judul, $semuaTahun = false, $tipe = true, $flush = false) {
+    echo '<div class="olap-head' . ($flush ? ' flush' : '') . '"><div class="olap-label mb-0">' . htmlspecialchars($judul) . '</div>';
+    scopeChips($semuaTahun, $tipe);
+    echo '</div>';
+}
+
+function renderPie($tab, $id, $judul, $satuan, array $parts, $tipe = true) {
     global $pieCharts;
     $h = fn($s) => htmlspecialchars((string)$s);
     $total = array_sum(array_column($parts, 1));
@@ -60,6 +88,7 @@ function renderPie($tab, $id, $judul, $satuan, array $parts) {
     ];
     echo '<div class="pie-card">';
     echo '<div class="pie-title">' . $h($judul) . '</div>';
+    scopeChips(false, $tipe);
     echo '<div class="pie-body">';
     echo '<div class="pie-box"><canvas id="' . $h($id) . '" aria-label="' . $h($judul) . '" role="img"></canvas></div>';
     echo '<ul class="pie-legend">';
@@ -323,10 +352,16 @@ require_once __DIR__ . '/../includes/header.php';
     .filter-bar label { font-size:.72rem; font-weight:600; color:#64748b; margin-bottom:.15rem; }
     .saran-list { margin:0; padding-left:1.1rem; }
     .pie-card { border:1px solid #e2e8f0; border-radius:12px; padding:1rem 1.1rem; height:100%; }
-    .pie-title { font-weight:600; font-size:.9rem; color:#0f172a; margin-bottom:.5rem; }
-    .pie-body { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; }
+    .pie-title { font-weight:600; font-size:.9rem; color:#0f172a; margin-bottom:.35rem; }
+    .pie-body { display:flex; align-items:center; justify-content:center; gap:1.75rem; flex-wrap:wrap; margin-top:.5rem; }
     .pie-box { position:relative; width:200px; height:200px; flex:none; }
-    .pie-legend { list-style:none; margin:0; padding:0; flex:1; min-width:170px; display:grid; gap:.45rem; font-size:.84rem; }
+    .pie-legend { list-style:none; margin:0; padding:0; flex:0 1 290px; min-width:170px; display:grid; gap:.45rem; font-size:.84rem; }
+    .olap-head { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .75rem; margin-bottom:.6rem; }
+    .olap-head.flush { margin-bottom:0; }
+    .scope-row { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.15rem; }
+    .scope-chip { font-size:.7rem; line-height:1; padding:.28rem .55rem; border-radius:999px; background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; white-space:nowrap; }
+    .scope-chip.time { background:#eff6ff; color:#1e40af; border-color:#bfdbfe; font-weight:600; }
+    .scope-chip.on { background:#fef3c7; color:#78350f; border-color:#fde68a; }
     .pie-legend li { display:flex; align-items:center; gap:.5rem; }
     .pie-legend i { width:12px; height:12px; border-radius:4px; flex:none; }
     .pie-legend .lbl { color:#334155; }
@@ -454,17 +489,17 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <div class="row g-4 mb-4">
                         <div class="col-lg-7">
-                            <div class="olap-label">Lamaran masuk dan diterima per kuartal</div>
+                            <?php olapHead('Lamaran masuk dan diterima per kuartal'); ?>
                             <div style="position:relative;height:280px"><canvas id="chartPeriode"></canvas></div>
                         </div>
                         <div class="col-lg-5">
-                            <div class="olap-label">Perbandingan tahunan (jumlah lamaran)</div>
+                            <?php olapHead('Perbandingan tahunan (jumlah lamaran)', true); ?>
                             <div style="position:relative;height:280px"><canvas id="chartTahunan"></canvas></div>
                             <div class="small text-muted mt-1">Grafik ini membandingkan semua tahun, jadi filter tahun dan kuartal tidak berlaku di sini.</div>
                         </div>
                     </div>
 
-                    <div class="olap-label">Lamaran dan penerimaan per divisi</div>
+                    <?php olapHead('Lamaran dan penerimaan per divisi'); ?>
                     <div class="row g-4 mb-4">
                         <div class="col-lg-6">
                             <div style="position:relative;height:300px"><canvas id="chartDivisi"></canvas></div>
@@ -504,7 +539,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
-                        <div class="olap-label mb-0">Rincian lamaran per divisi, tipe program, dan kuartal</div>
+                        <?php olapHead('Rincian lamaran per divisi, tipe program, dan kuartal', false, true, true); ?>
                         <div class="small text-muted">Baris Jumlah menggabungkan semua tipe program di divisi itu.</div>
                     </div>
                     <div class="table-responsive">
@@ -571,7 +606,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <?php if ($best): ?>
-                    <div class="olap-label">Lowongan yang paling cocok untuk tiap kandidat</div>
+                    <?php olapHead('Lowongan yang paling cocok untuk tiap kandidat'); ?>
                     <div class="table-responsive mb-4">
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead class="table-light">
@@ -592,7 +627,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                        <div class="olap-label mb-0">Kecocokan setiap kandidat dengan semua lowongan</div>
+                        <?php olapHead('Kecocokan setiap kandidat dengan semua lowongan', false, true, true); ?>
                         <div class="small text-muted">Makin gelap warnanya, makin cocok</div>
                     </div>
                     <div class="table-responsive">
@@ -637,11 +672,11 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <?php if ($totalComplaint > 0): ?>
                     <div class="row g-3 mb-4">
-                        <div class="col-lg-6"><?php renderPie('keluhan', 'pieStatus', 'Status keluhan', 'keluhan', [['Selesai', $totalSolved, '#1e40af', '#fff'], ['Belum selesai', $totalNotSolved, '#f59e0b', '#422006']]); ?></div>
-                        <div class="col-lg-6"><?php renderPie('keluhan', 'pieKategori', 'Keluhan menurut kategori', 'keluhan', $propKategori); ?></div>
+                        <div class="col-lg-6"><?php renderPie('keluhan', 'pieStatus', 'Status keluhan', 'keluhan', [['Selesai', $totalSolved, '#1e40af', '#fff'], ['Belum selesai', $totalNotSolved, '#f59e0b', '#422006']], false); ?></div>
+                        <div class="col-lg-6"><?php renderPie('keluhan', 'pieKategori', 'Keluhan menurut kategori', 'keluhan', $propKategori, false); ?></div>
                     </div>
 
-                    <div class="olap-label">Keluhan per divisi dan kategori</div>
+                    <?php olapHead('Keluhan per divisi dan kategori', false, false); ?>
                     <div class="table-responsive mb-4">
                         <table class="table table-sm table-bordered pivot-table mb-0">
                             <thead class="table-light">
@@ -663,7 +698,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="border rounded-3 p-3 mb-4">
-                        <div class="fw-semibold mb-3">Rangkuman isi keluhan: 5 topik teratas</div>
+                        <?php olapHead('Rangkuman isi keluhan: 5 topik teratas', false, false); ?>
                                 <table class="table table-sm align-middle mb-0">
                                     <thead class="table-light"><tr><th>#</th><th>Topik</th><th>Contoh keluhan</th><th class="text-end">Jumlah</th></tr></thead>
                                     <tbody>
@@ -679,7 +714,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 </table>
                     </div>
 
-                    <div class="olap-label">Daftar keluhan <span class="text-muted fw-normal">(yang belum selesai di atas)</span></div>
+                    <?php olapHead('Daftar keluhan (yang belum selesai di atas)', false, false); ?>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead class="table-light">
@@ -711,6 +746,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="tab-pane <?= $tab === 'rekomendasi' ? 'show active' : '' ?>" id="pane-rekomendasi">
                     <h5 class="fw-bold mb-1">Masukan untuk Bukaan Berikutnya</h5>
                     <p class="olap-intro">Saran per divisi berdasarkan evaluasi saat ini: jumlah peminat dan perubahannya dari tahun lalu, tingkat penerimaan, kandidat talent pool yang siap, dan keluhan yang belum selesai.</p>
+                    <?php olapHead('Saran per divisi'); ?>
 
                     <div class="table-responsive mb-4">
                         <table class="table table-sm table-bordered align-middle mb-0 pivot-table">
@@ -744,7 +780,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="small text-muted mb-4">Kolom <?= $e($tahunSebelum ? "$tahunSebelum ke $tahunAkhir" : '') ?> membandingkan jumlah lamaran setahun penuh per divisi dan tidak terpengaruh filter tahun dan kuartal.</div>
 
-                    <div class="olap-label">Lowongan yang bisa diisi dari talent pool</div>
+                    <?php olapHead('Lowongan yang bisa diisi dari talent pool'); ?>
                     <?php if ($talentPerJob): ?>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover align-middle mb-0">
