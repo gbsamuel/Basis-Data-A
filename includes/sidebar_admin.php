@@ -103,6 +103,12 @@ $user = currentUser();
             </a>
         </li>
         <?php endif; ?>
+        <li class="sidebar-item">
+            <a href="<?= BASE_URL ?>/admin/olap_dashboard.php" class="sidebar-link <?= $activeSidebar === 'olap' ? 'active' : '' ?>">
+                <i class="bi bi-grid-3x3-gap"></i>
+                <span>Analisis OLAP</span>
+            </a>
+        </li>
     </ul>
 
     <div class="p-3 border-top mt-auto">

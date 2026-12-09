@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  body { margin:0; background:#fff; font-family: Arial, Helvetica, sans-serif; color:#111; }
+  .canvas { position:relative; width:1000px; height:540px; }
+  svg { position:absolute; left:0; top:0; }
+  .box { position:absolute; border:1.5px solid #1f2a44; border-radius:4px; background:#fff; overflow:hidden; }
+  .hd { height:30px; line-height:30px; padding:0 10px; font-weight:bold; font-size:14px; background:#e8ecf4; border-bottom:1.5px solid #1f2a44; }
+  .fact .hd { background:#1f2a44; color:#fff; }
+  .rows { padding:5px 0; }
+  .r { height:22px; line-height:22px; padding:0 10px; font-size:13.5px; display:flex; justify-content:space-between; }
+  .k { font-size:11px; color:#666; font-weight:bold; }
+  .pk { font-weight:bold; }
+  .ax { color:#1d4ed8; font-weight:bold; }
+  .dim { color:#888; font-style:italic; }
+  .ms { font-weight:bold; }
+  .cap { position:absolute; left:0; width:1000px; top:470px; text-align:center; font-family:"Times New Roman", Times, serif; font-size:17px; }
+  .legend { position:absolute; left:370px; top:338px; width:300px; font-size:12px; color:#444; line-height:1.5; }
+  .lbl { font-size:12px; fill:#333; font-weight:bold; }
+</style></head><body><div class="canvas">
+<svg width="1000" height="540">
+  <g fill="none" stroke="#1f2a44" stroke-width="1.5">
+    <polyline points="270,76 310,76 310,236 370,236"/>
+    <polyline points="730,76 690,76 690,258 632,258"/>
+    <polyline points="730,376 670,376 670,280 632,280"/>
+  </g>
+  <text class="lbl" x="276" y="70">1</text><text class="lbl" x="356" y="230">N</text>
+  <text class="lbl" x="718" y="70">1</text><text class="lbl" x="637" y="252">N</text>
+  <text class="lbl" x="718" y="370">1</text><text class="lbl" x="637" y="274">N</text>
+</svg>
+
+<div class="box" style="left:40px;top:30px;width:230px">
+  <div class="hd">DIM_TIME</div>
+  <div class="rows">
+    <div class="r"><span class="pk">sk_time</span><span class="k">PK</span></div>
+    <div class="r"><span>tanggal</span></div>
+    <div class="r"><span class="ax">kuartal</span><span class="k">Y</span></div>
+    <div class="r"><span>tahun</span></div>
+  </div>
+</div>
+
+<div class="box" style="left:730px;top:30px;width:230px">
+  <div class="hd">DIM_DIVISI</div>
+  <div class="rows">
+    <div class="r"><span class="pk">sk_divisi</span><span class="k">PK</span></div>
+    <div class="r"><span>id_division</span></div>
+    <div class="r"><span class="ax">nama_divisi</span><span class="k">Z</span></div>
+  </div>
+</div>
+
+<div class="box" style="left:730px;top:330px;width:230px">
+  <div class="hd">DIM_PELAMAR</div>
+  <div class="rows">
+    <div class="r"><span class="pk">sk_pelamar</span><span class="k">PK</span></div>
+    <div class="r"><span>nik</span></div>
+    <div class="r"><span>nama</span></div>
+    <div class="r"><span class="ax">jenjang_pendidikan</span><span class="k">X</span></div>
+  </div>
+</div>
+
+<div class="box fact" style="left:370px;top:190px;width:262px">
+  <div class="hd">FACT_LAMARAN</div>
+  <div class="rows">
+    <div class="r"><span>sk_time</span><span class="k">FK</span></div>
+    <div class="r"><span>sk_divisi</span><span class="k">FK</span></div>
+    <div class="r"><span>sk_pelamar</span><span class="k">FK</span></div>
+    <div class="r"><span class="ms">jumlah_lamaran</span><span class="k">SUM</span></div>
+  </div>
+</div>
+
+<div class="legend">
+  <span style="color:#1d4ed8;font-weight:bold">Biru</span> = sumbu kubus (X, Y, Z)<br>
+  Grain: 1 baris = 1 lamaran<br>
+  PK fakta = sk_time + sk_divisi + sk_pelamar
+</div>
+
+<div class="cap">Gambar 1. Desain Star Schema Data Warehouse Analisis Jumlah Lamaran</div>
+</div></body></html>

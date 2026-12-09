@@ -55,6 +55,48 @@ if (!empty($_SERVER['VERCEL'])) {
 }
 define('BASE_URL', rtrim($protocol . $hostName . $projectRoot, '/'));
 
+function dbOptions() {
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ];
+    // TiDB Cloud wajib SSL; MySQL XAMPP lokal tidak memakai SSL
+    if (strpos(DB_HOST, 'tidbcloud.com') !== false) {
+        if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
+            $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
+        } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
+            $options[PDO::MYSQL_ATTR_SSL_CA] = true;
+        }
+        if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        }
+    }
+    return $options;
+}
+
+/**
+ * Koneksi ke data warehouse (sireka_dw). Mengembalikan null kalau database belum ada,
+ * supaya halaman analisis bisa menampilkan pesan "jalankan ETL dulu".
+ */
+function getDWDB() {
+    static $pdo = null;
+    static $tried = false;
+    if (!$tried) {
+        $tried = true;
+        try {
+            $dwName = getenv('DW_NAME') ?: 'sireka_dw';
+            $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . $dwName . ";charset=utf8mb4";
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, dbOptions());
+        } catch (Throwable $e) {
+            $pdo = null;
+        }
+    }
+    return $pdo;
+}
+
 /**
  * Get PDO Database Connection
  */
@@ -63,25 +105,7 @@ function getDB() {
     if ($pdo === null) {
         try {
             $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
-            $options = [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ];
-            // TiDB Cloud wajib SSL; MySQL XAMPP lokal tidak memakai SSL
-            if (strpos(DB_HOST, 'tidbcloud.com') !== false) {
-                if (defined('Pdo\Mysql::ATTR_SSL_CA')) {
-                    $options[\Pdo\Mysql::ATTR_SSL_CA] = true;
-                } elseif (defined('PDO::MYSQL_ATTR_SSL_CA')) {
-                    $options[PDO::MYSQL_ATTR_SSL_CA] = true;
-                }
-                if (defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')) {
-                    $options[\Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = false;
-                } elseif (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
-                }
-            }
-            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, dbOptions());
         } catch (Throwable $e) {
             http_response_code(200);
             die("<div style='font-family:sans-serif;padding:30px;background:#fff5f5;border:1px solid #feb2b2;color:#9b2c2c;border-radius:8px;max-width:700px;margin:50px auto;'>"

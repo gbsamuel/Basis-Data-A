@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  body { margin:0; background:#fff; font-family:"Times New Roman", Times, serif; color:#000; }
+  .wrap { width:1040px; padding:18px 20px 16px; }
+  .cap { text-align:center; font-size:17px; margin-bottom:2px; line-height:1.25; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th, td { text-align:center; padding:3px 6px; border-bottom:1px solid #000; vertical-align:middle; }
+  thead th { font-weight:bold; border-top:2px solid #000; border-bottom:1.5px solid #000; line-height:1.15; }
+  thead tr:not(:first-child) th { border-top:0; }
+  th.grp { border-bottom:1px solid #000; }
+  th.s { font-weight:normal; font-size:15px; }
+  tr.sub td { font-weight:bold; }
+  tr.grand td { font-weight:bold; border-bottom:2px solid #000; }
+  td.tot { font-weight:bold; }
+</style></head><body><div class="wrap">
+<div class="cap">Tabel 15. Tabel Multidimensi Jumlah Complaint Solved dan Not Solved<br>per Kuartal, Divisi, dan Tahap Seleksi</div>
+<table>
+<thead>
+<tr>
+  <th rowspan="3" style="width:9%">Kuartal (Y)</th><th rowspan="3" style="width:19%">Divisi (Z)</th>
+  <th colspan="6" class="grp">Tahap Seleksi (X)</th>
+  <th colspan="2" rowspan="2" class="grp">Total</th>
+</tr>
+<tr>
+  <th colspan="2" class="grp">Seleksi Berkas</th><th colspan="2" class="grp">Interview</th><th colspan="2" class="grp">Keputusan</th>
+</tr>
+<tr>
+  <th class="s">Solved</th><th class="s">Not Solved</th><th class="s">Solved</th><th class="s">Not Solved</th><th class="s">Solved</th><th class="s">Not Solved</th><th class="s">Solved</th><th class="s">Not Solved</th>
+</tr>
+</thead>
+<tbody>
+<tr><td rowspan="4">Q1</td><td>Software Engineering</td><td>2</td><td>1</td><td>3</td><td>1</td><td>1</td><td>0</td><td class="tot">6</td><td class="tot">2</td></tr>
+<tr><td>Data Science &amp; AI</td><td>1</td><td>0</td><td>2</td><td>1</td><td>1</td><td>1</td><td class="tot">4</td><td class="tot">2</td></tr>
+<tr><td>Cloud Infrastructure &amp;<br>DevOps</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td class="tot">2</td><td class="tot">1</td></tr>
+<tr class="sub"><td>Subtotal Q1</td><td>4</td><td>2</td><td>6</td><td>2</td><td>2</td><td>1</td><td>12</td><td>5</td></tr>
+<tr><td rowspan="4">Q2</td><td>Software Engineering</td><td>3</td><td>0</td><td>2</td><td>2</td><td>1</td><td>1</td><td class="tot">6</td><td class="tot">3</td></tr>
+<tr><td>Data Science &amp; AI</td><td>1</td><td>1</td><td>2</td><td>0</td><td>1</td><td>0</td><td class="tot">4</td><td class="tot">1</td></tr>
+<tr><td>Cloud Infrastructure &amp;<br>DevOps</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td class="tot">2</td><td class="tot">2</td></tr>
+<tr class="sub"><td>Subtotal Q2</td><td>4</td><td>2</td><td>5</td><td>3</td><td>3</td><td>1</td><td>12</td><td>6</td></tr>
+<tr class="grand"><td colspan="2">Grand Total</td><td>8</td><td>4</td><td>11</td><td>5</td><td>5</td><td>2</td><td>24</td><td>11</td></tr>
+</tbody></table>
+</div></body></html>
