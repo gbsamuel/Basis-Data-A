@@ -188,8 +188,9 @@ if ($dw) {
             ORDER BY p.nama, j.nama_divisi, j.nama_job
         ", $pT);
         $jobs = $matrix = $kandidat = $best = [];
-        $talentPerDivisi = $talentPerJob = [];
+        $talentPerDivisi = $talentPerJob = $terdekatPerJob = [];
         foreach ($dw2Rows as $r) {
+            $terdekatPerJob[$r['nama_job']][] = $r;
             $jobs[$r['nama_job']] = ['divisi' => $r['nama_divisi'], 'skill' => $r['skill_job']];
             $kandidat[$r['kandidat']] = $r['skill_dimiliki'];
             $matrix[$r['kandidat']][$r['nama_job']] = $r;
@@ -315,7 +316,7 @@ if ($dw) {
             }
             $rekomendasi[$dv] = compact('l', 'dt', 'rate', 'now', 'prev', 'growth', 'nTalent', 'nOpen', 'saran');
         }
-        uasort($talentPerJob, fn($a, $b) => count($b) <=> count($a));
+        ksort($terdekatPerJob);
     } catch (Throwable $ex) {
         $errorMsg = $ex->getMessage();
     }
@@ -780,25 +781,31 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="small text-muted mb-4">Kolom <?= $e($tahunSebelum ? "$tahunSebelum ke $tahunAkhir" : '') ?> membandingkan jumlah lamaran setahun penuh per divisi dan tidak terpengaruh filter tahun dan kuartal.</div>
 
-                    <?php olapHead('Lowongan yang bisa diisi dari talent pool'); ?>
-                    <?php if ($talentPerJob): ?>
+                    <?php olapHead('Kandidat talent pool terdekat untuk tiap lowongan'); ?>
+                    <?php if ($terdekatPerJob): ?>
+                    <div class="small text-muted mb-2">Menampilkan sampai 3 kandidat dengan kecocokan tertinggi untuk setiap lowongan. Kandidat dengan kecocokan minimal 50% diberi tanda hijau.</div>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover align-middle mb-0">
-                            <thead class="table-light"><tr><th>Lowongan</th><th>Divisi</th><th>Kandidat cocok (minimal 50%)</th><th class="text-end">Jumlah</th></tr></thead>
+                            <thead class="table-light"><tr><th>Lowongan</th><th>Divisi</th><th>Kandidat terdekat (kecocokan)</th><th class="text-end">Cocok 50% ke atas</th></tr></thead>
                             <tbody>
-                            <?php foreach ($talentPerJob as $job => $rows): usort($rows, fn($a, $b) => $b['persen_kecocokan'] <=> $a['persen_kecocokan']); ?>
+                            <?php foreach ($terdekatPerJob as $job => $rows): usort($rows, fn($a, $b) => $b['persen_kecocokan'] <=> $a['persen_kecocokan']);
+                                $cocok = count(array_filter($rows, fn($r) => $r['persen_kecocokan'] >= 50)); ?>
                                 <tr>
                                     <td class="fw-semibold"><?= $e($job) ?></td>
                                     <td class="small"><?= $e($rows[0]['nama_divisi']) ?></td>
-                                    <td class="small"><?= $e(implode(', ', array_map(fn($r) => $r['kandidat'] . ' (' . formatPersen($r['persen_kecocokan']) . ')', $rows))) ?></td>
-                                    <td class="text-end"><?= count($rows) ?></td>
+                                    <td class="small">
+                                        <?php foreach (array_slice($rows, 0, 3) as $r): $ok = $r['persen_kecocokan'] >= 50; ?>
+                                            <span class="d-inline-block me-3 <?= $ok ? 'text-success fw-semibold' : 'text-secondary' ?>"><?= $e($r['kandidat']) ?> (<?= formatPersen($r['persen_kecocokan']) ?>)</span>
+                                        <?php endforeach; ?>
+                                    </td>
+                                    <td class="text-end"><?= $cocok ?> dari <?= count($rows) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <?php else: ?>
-                    <div class="alert alert-light border small">Belum ada kandidat talent pool dengan kecocokan minimal 50% untuk filter ini.</div>
+                    <div class="alert alert-light border small">Tidak ada kandidat talent pool untuk filter ini.</div>
                     <?php endif; ?>
                 </div>
 

@@ -226,12 +226,12 @@ Tiga tabel dari `main` dihapus:
 
 | Tabel | Jumlah baris |
 |---|---|
-| `user_all` | 42 (37 pelamar, 4 HR, 1 admin) |
-| `pelamar` | 37 |
-| `job` | 15 (14 Open, 1 Closed) |
-| `application` | 89 (2025: 30, 2026: 59) |
-| `talent_pool` | 13 |
-| `complaint` | 37 (30 selesai, 7 belum selesai) |
+| `user_all` | 114 (109 pelamar, 4 HR, 1 admin) |
+| `pelamar` | 109 |
+| `job` | 31 (30 Open, 1 Closed) |
+| `application` | 334 (2025: 150, 2026: 184) |
+| `talent_pool` | 22 |
+| `complaint` | 72 (56 selesai, 16 belum selesai) |
 
 ---
 
@@ -283,16 +283,16 @@ Database dibuat dengan `utf8mb4_unicode_ci`, sama dengan `sireka_db`. Collation 
 
 | Tabel | Baris |
 |---|---|
-| `DIM_TIME` | 127 |
+| `DIM_TIME` | 314 |
 | `DIM_DIVISI` | 8 |
-| `DIM_JOB` | 15 |
-| `DIM_PELAMAR` | 13 |
-| `DIM_COMPLAINT` | 37 |
-| `FACT_LAMARAN` | 89 (`SUM(jumlah_lamaran)` = 89, `SUM(jumlah_diterima)` = 16) |
-| `FACT_TALENT_POOL` | 182 (13 kandidat x 14 lowongan Open) |
-| `FACT_COMPLAINT` | 37 (30 selesai, 7 belum selesai) |
+| `DIM_JOB` | 31 |
+| `DIM_PELAMAR` | 22 |
+| `DIM_COMPLAINT` | 72 |
+| `FACT_LAMARAN` | 333 (`SUM(jumlah_lamaran)` = 334, `SUM(jumlah_diterima)` = 44) |
+| `FACT_TALENT_POOL` | 660 (22 kandidat x 30 lowongan Open) |
+| `FACT_COMPLAINT` | 72 (56 selesai, 16 belum selesai) |
 
-Per tahun: 2025 ada 30 lamaran dengan 6 diterima, 2026 ada 59 lamaran dengan 10 diterima.
+Per tahun: 2025 ada 150 lamaran dengan 18 diterima, 2026 ada 184 lamaran dengan 26 diterima. Keluhan: 2025 ada 31 (3 belum selesai), 2026 ada 41 (13 belum selesai).
 
 Kueri V3 (setiap keluhan punya tepat satu status) dan V4 (persen kecocokan antara 0 dan 100) di `04_verifikasi_fact.sql` harus menghasilkan **0 baris**.
 
@@ -379,7 +379,7 @@ Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen te
 4. **Rekomendasi Bukaan**
    - Tabel per divisi: lamaran, diterima, tingkat diterima, perubahan jumlah lamaran dari tahun lalu, jumlah kandidat talent pool yang cocok, keluhan yang belum selesai, dan **saran** untuk bukaan berikutnya.
    - Saran dibuat otomatis dari aturan sederhana: peminat naik banyak (tambah kuota), peminat turun atau sedikit (perluas promosi), banyak pelamar tapi sedikit yang diterima (perjelas syarat skill), ada kandidat talent pool yang cocok (hubungi dulu), dan ada keluhan terbuka (selesaikan dulu).
-   - Tabel lowongan yang bisa diisi dari talent pool (kandidat dengan kecocokan minimal 50%).
+   - Tabel kandidat talent pool terdekat untuk tiap lowongan (sampai 3 kandidat, yang cocok minimal 50% ditandai hijau). Tabel ini selalu terisi.
 
 ---
 
@@ -387,15 +387,25 @@ Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen te
 
 File: `UAS/05_seed_dummy_olap.sql` (salinannya juga di `SIREKA_DW_FINAL/`). Dijalankan ke `sireka_db` setelah `database.sql`, lalu ETL dijalankan ulang.
 
+**Aturan utama: tidak ada kombinasi yang kosong.** Setiap kombinasi tahun (2025, 2026), kuartal (Q1 sampai Q4), divisi (7), dan tipe program (Kerja, Magang, Management Trainee, PKL) berisi data di ketiga DW. Hasil pengecekan setelah ETL:
+
+| DW | Kombinasi yang dicek | Terisi |
+|---|---|---|
+| Tren Lamaran | tahun x kuartal x divisi x tipe program | 224 dari 224 |
+| Talent Pool | tahun x kuartal x divisi x tipe program | 224 dari 224 |
+| Keluhan | tahun x kuartal x divisi | 56 dari 56 |
+
+Selain itu seluruh 224 kombinasi filter di dashboard sudah dicoba dan tidak ada bagian halaman yang kosong.
+
 Isinya:
 
-- **2 lowongan baru** di divisi Tech Talent & People Operations: *Talent Acquisition Specialist* (Kerja) dan *Internship People Analytics* (Magang).
-- **24 pelamar dummy** dengan email `@dummy.sireka.id` dan password `user123`. Masing-masing punya latar belakang dan skill yang sesuai bidangnya (data, backend, frontend, cloud, keamanan, UI/UX, QA, people ops, siswa SMK).
-- **81 lamaran** (ditambah 8 dari data contoh, total 89): 30 lamaran di 2025 dan 59 di 2026. Peminat Data Science naik di 2026, dan Tech Talent mulai menerima pelamar sejak Q2 2026. Lamaran lama sudah berstatus Diterima atau Ditolak, sedangkan lamaran Q4 2026 masih dalam proses.
-- **11 kandidat talent pool baru** (total 13), dari pelamar yang ditolak tapi skill-nya kuat.
-- **35 keluhan** (total 37) dengan 6 kategori dan teks yang beragam, sebagian masih belum selesai.
+- **18 lowongan baru** supaya setiap divisi punya lowongan di keempat tipe program (sebelumnya banyak divisi tidak punya Magang, Management Trainee, atau PKL), lengkap dengan skill wajibnya.
+- **96 pelamar dummy** (email `@dummy.sireka.id`, password `user123`): 24 siswa SMK untuk lowongan PKL, sisanya D3, S1, dan S2 dengan latar belakang dan skill sesuai bidang. Pelamar dicocokkan dengan tipe program (misalnya PKL hanya untuk siswa SMK, Management Trainee untuk S1 dan S2).
+- **326 lamaran** (ditambah 8 dari data contoh): minimal satu per kombinasi, dengan jumlah yang lebih banyak di divisi populer dan di 2026. Status disesuaikan dengan tanggal: lamaran lama sudah Diterima atau Ditolak, lamaran terbaru masih diproses. Satu pelamar hanya diterima sekali.
+- **20 kandidat talent pool baru**, 2 sampai 3 orang di setiap kuartal dari pelamar yang ditolak, dengan tanggal masuk di kuartal yang sama.
+- **70 keluhan** dengan 6 kategori, minimal satu di setiap kuartal untuk setiap divisi. Divisi keluhan mengikuti lamaran terakhir pelamar sebelum keluhan dibuat, sama dengan aturan di ETL. Setiap tahun ada keluhan yang sudah selesai dan yang belum.
 
-File ini dibuat oleh skrip pembangkit dengan seed acak tetap, jadi isinya selalu sama. Bagian awal file menghapus data dummy lama (berdasarkan email `@dummy.sireka.id` dan nama dua lowongan baru), jadi aman dijalankan berulang kali.
+File ini dibuat oleh skrip pembangkit dengan seed acak tetap, jadi isinya selalu sama. Bagian awal file menghapus data dummy lama, jadi aman dijalankan berulang kali.
 
 ---
 
