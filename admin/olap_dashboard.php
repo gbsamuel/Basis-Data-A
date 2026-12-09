@@ -46,6 +46,29 @@ function persen($bagian, $total) {
     return $total > 0 ? $bagian / $total * 100 : 0;
 }
 
+// Bar proporsi 100%: $parts = [[label, jumlah, warna latar, warna teks], ...]
+function renderProporsi($judul, $satuan, array $parts) {
+    $h = fn($s) => htmlspecialchars((string)$s);
+    $total = array_sum(array_column($parts, 1));
+    echo '<div class="prop-card">';
+    echo '<div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">';
+    echo '<div class="prop-title">' . $h($judul) . '</div><div class="prop-total">' . $total . ' ' . $h($satuan) . '</div></div>';
+    echo '<div class="prop-bar">';
+    if ($total === 0) {
+        echo '<div class="prop-seg" style="width:100%;background:#e2e8f0;color:#64748b">Tidak ada data</div>';
+    }
+    foreach ($parts as [$label, $n, $bg, $fg]) {
+        if ($n <= 0) continue;
+        $p = $n / $total * 100;
+        echo '<div class="prop-seg" style="width:' . round($p, 3) . '%;background:' . $bg . ';color:' . $fg . '" title="' . $h("$label: $n (" . formatPersen($p) . ')') . '">' . ($p >= 9 ? formatPersen($p) : '') . '</div>';
+    }
+    echo '</div><div class="prop-legend">';
+    foreach ($parts as [$label, $n, $bg]) {
+        echo '<span><i style="background:' . $bg . '"></i>' . $h($label) . ' <b>' . $n . '</b> <em>(' . formatPersen(persen($n, $total)) . ')</em></span>';
+    }
+    echo '</div></div>';
+}
+
 $e = fn($s) => htmlspecialchars((string)$s);
 $js = fn($v) => json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
 
@@ -296,16 +319,18 @@ require_once __DIR__ . '/../includes/header.php';
     .olap-axes { display:flex; flex-wrap:wrap; gap:.5rem 2rem; margin:0 0 1.5rem; padding:.75rem 1rem; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; }
     .olap-axes dt { font-size:.68rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:#94a3b8; }
     .olap-axes dd { margin:0; font-size:.875rem; font-weight:600; color:#0f172a; }
-    .mini-stat { border:1px solid #e2e8f0; border-radius:10px; padding:.75rem 1rem; height:100%; }
-    .mini-stat .label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#64748b; }
-    .mini-stat .value { font-size:1.5rem; font-weight:700; color:#0f172a; font-variant-numeric:tabular-nums; }
     .filter-bar label { font-size:.72rem; font-weight:600; color:#64748b; margin-bottom:.15rem; }
     .saran-list { margin:0; padding-left:1.1rem; }
-    .donut-box { position:relative; width:104px; height:104px; flex:none; }
-    .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
-    .donut-center .pct { font-weight:700; font-size:1rem; color:#0f172a; line-height:1.1; }
-    .donut-center .cap { font-size:.68rem; color:#64748b; }
-    .legend-dot { width:10px; height:10px; border-radius:50%; flex:none; }
+    .prop-card { border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1rem; height:100%; }
+    .prop-title { font-weight:600; font-size:.9rem; color:#0f172a; }
+    .prop-total { font-size:.85rem; color:#64748b; }
+    .prop-bar { display:flex; height:30px; border-radius:8px; overflow:hidden; background:#f1f5f9; }
+    .prop-seg { display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; white-space:nowrap; overflow:hidden; }
+    .prop-seg + .prop-seg { border-left:2px solid #fff; }
+    .prop-legend { display:flex; flex-wrap:wrap; gap:.35rem 1.1rem; margin-top:.6rem; font-size:.8rem; color:#334155; }
+    .prop-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:.35rem; vertical-align:-1px; }
+    .prop-legend b { color:#0f172a; }
+    .prop-legend em { font-style:normal; color:#64748b; }
     .saran-list li { margin-bottom:.25rem; }
 </style>
 
@@ -379,42 +404,26 @@ require_once __DIR__ . '/../includes/header.php';
             </form>
 
             <?php
-            $kandidatSiap = count(array_filter($best, fn($r) => $r['persen_kecocokan'] >= 50));
-            $ringkasan = [
-                ['id' => 'donutLamaran', 'judul' => 'Lamaran Masuk', 'total' => $totalLamaran, 'satuan' => 'lamaran', 'tengah' => 'diterima',
-                 'bagian' => [['Diterima', $totalDiterima, '#1e40af'], ['Tidak diterima', $totalLamaran - $totalDiterima, '#bfdbfe']]],
-                ['id' => 'donutTalent', 'judul' => 'Kandidat Talent Pool', 'total' => count($kandidat), 'satuan' => 'kandidat', 'tengah' => 'siap',
-                 'bagian' => [['Cocok min. 50%', $kandidatSiap, '#16a34a'], ['Belum cocok', count($kandidat) - $kandidatSiap, '#bbf7d0']]],
-                ['id' => 'donutKeluhan', 'judul' => 'Keluhan Pelamar', 'total' => $totalComplaint, 'satuan' => 'keluhan', 'tengah' => 'selesai',
-                 'bagian' => [['Selesai', $totalSolved, '#1e40af'], ['Belum selesai', $totalNotSolved, '#f59e0b']]],
-            ];
+            // Data bar proporsi untuk tiap tab
+            $warnaTipe = ['Kerja' => ['#1e40af', '#fff'], 'Magang' => ['#3b82f6', '#fff'], 'Management Trainee' => ['#93c5fd', '#1e3a8a'], 'PKL' => ['#dbeafe', '#1e3a8a']];
+            $tipeCount = array_fill_keys($tipeList, 0);
+            foreach ($cube as $perTipe) foreach ($perTipe as $tp => $vals) $tipeCount[$tp] += array_sum($vals);
+            $propTipe = [];
+            foreach ($tipeCount as $tp => $n) $propTipe[] = [$tp, $n, $warnaTipe[$tp][0] ?? '#64748b', $warnaTipe[$tp][1] ?? '#fff'];
+
+            $tier = ['100' => 0, '50' => 0, 'kurang' => 0];
+            foreach ($best as $b) $tier[$b['persen_kecocokan'] >= 100 ? '100' : ($b['persen_kecocokan'] >= 50 ? '50' : 'kurang')]++;
+            $pasangan = ['100' => 0, '50' => 0, '1' => 0, '0' => 0];
+            foreach ($dw2Rows as $r) {
+                $p = (float)$r['persen_kecocokan'];
+                $pasangan[$p >= 100 ? '100' : ($p >= 50 ? '50' : ($p > 0 ? '1' : '0'))]++;
+            }
+
+            $warnaKategori = [['#1e40af', '#fff'], ['#0891b2', '#fff'], ['#16a34a', '#fff'], ['#ca8a04', '#fff'], ['#dc2626', '#fff'], ['#7c3aed', '#fff'], ['#db2777', '#fff'], ['#64748b', '#fff']];
+            $propKategori = [];
+            $i = 0;
+            foreach ($kategori as $k => $n) { $propKategori[] = [$k, $n, $warnaKategori[$i % 8][0], $warnaKategori[$i % 8][1]]; $i++; }
             ?>
-            <div class="row g-3 mb-4">
-                <?php foreach ($ringkasan as $c): ?>
-                <div class="col-md-4">
-                    <div class="card-custom p-3 border-0 h-100 d-flex align-items-center gap-3">
-                        <div class="donut-box">
-                            <canvas id="<?= $c['id'] ?>" width="104" height="104" aria-label="<?= $e($c['judul']) ?>" role="img"></canvas>
-                            <div class="donut-center">
-                                <div class="pct"><?= formatPersen(persen($c['bagian'][0][1], $c['total'])) ?></div>
-                                <div class="cap"><?= $e($c['tengah']) ?></div>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1" style="min-width:0">
-                            <div class="text-muted small fw-semibold text-uppercase"><?= $e($c['judul']) ?></div>
-                            <div class="fs-3 fw-bold text-dark lh-sm mb-1"><?= $c['total'] ?> <span class="fs-6 fw-normal text-muted"><?= $e($c['satuan']) ?></span></div>
-                            <?php foreach ($c['bagian'] as [$label, $n, $warna]): ?>
-                                <div class="small d-flex align-items-center gap-2">
-                                    <span class="legend-dot" style="background:<?= $warna ?>"></span>
-                                    <span><?= $e($label) ?></span>
-                                    <span class="ms-auto fw-semibold text-dark text-nowrap"><?= $n ?> <span class="text-muted fw-normal">(<?= formatPersen(persen($n, $c['total'])) ?>)</span></span>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-                <?php endforeach; ?>
-            </div>
 
             <ul class="nav nav-tabs olap-tabs mb-0" role="tablist">
                 <li class="nav-item"><button class="nav-link <?= $tab === 'lamaran' ? 'active' : '' ?>" id="tab-lamaran" data-bs-toggle="tab" data-bs-target="#pane-lamaran" type="button">Tren Lamaran</button></li>
@@ -435,6 +444,11 @@ require_once __DIR__ . '/../includes/header.php';
                         <div><dt>Sumbu Z</dt><dd>Divisi</dd></div>
                         <div><dt>Yang dihitung</dt><dd>Jumlah lamaran dan jumlah diterima</dd></div>
                     </dl>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-lg-6"><?php renderProporsi('Lamaran yang diterima', 'lamaran', [['Diterima', $totalDiterima, '#1e40af', '#fff'], ['Tidak diterima', $totalLamaran - $totalDiterima, '#bfdbfe', '#1e3a8a']]); ?></div>
+                        <div class="col-lg-6"><?php renderProporsi('Lamaran menurut tipe program', 'lamaran', $propTipe); ?></div>
+                    </div>
 
                     <div class="row g-4 mb-4">
                         <div class="col-lg-7">
@@ -540,6 +554,20 @@ require_once __DIR__ . '/../includes/header.php';
                         <div><dt>Yang dihitung</dt><dd>Persen kecocokan skill</dd></div>
                     </dl>
 
+                    <div class="row g-3 mb-4">
+                        <div class="col-lg-6"><?php renderProporsi('Kandidat menurut kecocokan terbaiknya', 'kandidat', [
+                            ['Cocok penuh (100%)', $tier['100'], '#15803d', '#fff'],
+                            ['Cukup cocok (50 sampai 99%)', $tier['50'], '#4ade80', '#14532d'],
+                            ['Kurang cocok (di bawah 50%)', $tier['kurang'], '#e2e8f0', '#334155'],
+                        ]); ?></div>
+                        <div class="col-lg-6"><?php renderProporsi('Semua pasangan kandidat dan lowongan', 'pasangan', [
+                            ['100%', $pasangan['100'], '#1e40af', '#fff'],
+                            ['50 sampai 99%', $pasangan['50'], '#60a5fa', '#fff'],
+                            ['1 sampai 49%', $pasangan['1'], '#bfdbfe', '#1e3a8a'],
+                            ['0%', $pasangan['0'], '#f1f5f9', '#64748b'],
+                        ]); ?></div>
+                    </div>
+
                     <?php if ($best): ?>
                     <div class="olap-label">Lowongan yang paling cocok untuk tiap kandidat</div>
                     <div class="table-responsive mb-4">
@@ -607,32 +635,8 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <?php if ($totalComplaint > 0): ?>
                     <div class="row g-3 mb-4">
-                        <div class="col-md-3"><div class="mini-stat"><div class="label">Total keluhan</div><div class="value"><?= $totalComplaint ?></div></div></div>
-                        <div class="col-md-3"><div class="mini-stat"><div class="label">Selesai</div><div class="value"><?= $totalSolved ?></div></div></div>
-                        <div class="col-md-3"><div class="mini-stat"><div class="label">Belum selesai</div><div class="value"><?= $totalNotSolved ?></div></div></div>
-                        <div class="col-md-3"><div class="mini-stat"><div class="label">Tingkat penyelesaian</div><div class="value"><?= formatPersen(persen($totalSolved, $totalComplaint)) ?></div></div></div>
-                    </div>
-
-                    <div class="row g-4 mb-4">
-                        <div class="col-lg-4">
-                            <div class="olap-label">Status keluhan</div>
-                            <div style="position:relative;height:260px"><canvas id="chartStatus"></canvas></div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="olap-label">Kategori keluhan</div>
-                            <div style="position:relative;height:260px"><canvas id="chartKategori"></canvas></div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="olap-label">Persentase per kategori</div>
-                            <table class="table table-sm table-bordered pivot-table mb-0">
-                                <thead class="table-light"><tr><th>Kategori</th><th>Persentase</th></tr></thead>
-                                <tbody>
-                                <?php foreach ($kategori as $k => $n): ?>
-                                    <tr><td><?= $e($k) ?></td><td><?= formatPersen(persen($n, $totalComplaint)) ?></td></tr>
-                                <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
+                        <div class="col-lg-5"><?php renderProporsi('Status keluhan', 'keluhan', [['Selesai', $totalSolved, '#1e40af', '#fff'], ['Belum selesai', $totalNotSolved, '#f59e0b', '#422006']]); ?></div>
+                        <div class="col-lg-7"><?php renderProporsi('Keluhan menurut kategori', 'keluhan', $propKategori); ?></div>
                     </div>
 
                     <div class="olap-label">Keluhan per divisi dan kategori</div>
@@ -799,25 +803,8 @@ require_once __DIR__ . '/../includes/header.php';
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const palette = ['#1e40af', '#0891b2', '#16a34a', '#ca8a04', '#dc2626', '#7c3aed', '#db2777', '#64748b'];
     const yearColors = ['#93c5fd', '#1e40af', '#0f766e', '#f59e0b'];
-    <?= $js(array_map(fn($c) => ['id' => $c['id'], 'labels' => array_column($c['bagian'], 0), 'data' => array_column($c['bagian'], 1), 'colors' => array_column($c['bagian'], 2)], $ringkasan)) ?>.forEach(c => {
-        const total = c.data.reduce((a, b) => a + b, 0);
-        new Chart(document.getElementById(c.id), {
-            type: 'doughnut',
-            data: { labels: c.labels, datasets: [{ data: total ? c.data : [1], backgroundColor: total ? c.colors : ['#e2e8f0'], borderWidth: 0 }] },
-            options: {
-                responsive: false, cutout: '72%',
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { enabled: total > 0, callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed + ' (' + (ctx.parsed / total * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%)' } }
-                }
-            }
-        });
-    });
-
     const built = {};
-    const pctTooltip = { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' } };
     const charts = {
         lamaran: function () {
             new Chart(document.getElementById('chartPeriode'), {
@@ -853,27 +840,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         },
         talent: function () {},
-        keluhan: function () {
-            const s = document.getElementById('chartStatus');
-            if (!s) return;
-            const total = <?= (int)$totalComplaint ?>;
-            new Chart(s, {
-                type: 'pie',
-                data: {
-                    labels: ['Selesai', 'Belum selesai'],
-                    datasets: [{ data: [<?= (int)$totalSolved ?>, <?= (int)$totalNotSolved ?>].map(v => total ? v / total * 100 : 0), backgroundColor: ['#1e40af', '#f59e0b'] }]
-                },
-                options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: pctTooltip } }
-            });
-            new Chart(document.getElementById('chartKategori'), {
-                type: 'pie',
-                data: {
-                    labels: <?= $js(array_keys($kategori)) ?>,
-                    datasets: [{ data: <?= $js(array_values($kategori)) ?>.map(v => total ? v / total * 100 : 0), backgroundColor: palette }]
-                },
-                options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: pctTooltip } }
-            });
-        },
+        keluhan: function () {},
         rekomendasi: function () {}
     };
 
