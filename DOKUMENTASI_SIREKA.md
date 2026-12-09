@@ -355,22 +355,22 @@ Di bagian atas ada filter **Tahun**, **Kuartal**, **Divisi**, dan **Tipe program
 - Grafik **perbandingan tahunan** selalu menampilkan semua tahun.
 - Filter tipe program tidak berlaku untuk keluhan, karena keluhan tidak terikat ke satu lowongan.
 
-Setiap tab dibuka dengan **bar proporsi**: satu batang 100% yang dibagi per bagian, dengan persen tertulis di batangnya dan angka lengkap di keterangan bawahnya.
+Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen tertulis di tiap potongan, total di tengah, dan keterangan di samping berisi jumlah serta persennya.
 
 ### 8.3 Isi tiap tab
 
 1. **Tren Lamaran**
-   - Bar proporsi lamaran diterima dan tidak diterima, serta proporsi lamaran per tipe program.
+   - Pie chart lamaran diterima dan tidak diterima, serta pie chart lamaran per tipe program.
    - Grafik lamaran masuk dan diterima per kuartal.
    - Grafik perbandingan tahunan jumlah lamaran per kuartal (2025 dan 2026).
    - Grafik dan tabel per divisi: lamaran per tahun, jumlah diterima, dan tingkat diterima.
    - Tabel rincian divisi x tipe program x kuartal, dengan baris Jumlah per divisi (roll-up).
 2. **Talent Pool**
-   - Bar proporsi kandidat menurut kecocokan terbaiknya (100%, 50 sampai 99%, di bawah 50%), serta sebaran kecocokan semua pasangan kandidat dan lowongan.
+   - Pie chart kandidat menurut kecocokan terbaiknya (100%, 50 sampai 99%, di bawah 50%), serta sebaran kecocokan semua pasangan kandidat dan lowongan.
    - Tabel lowongan yang paling cocok untuk tiap kandidat (drill-down).
    - Heatmap persen kecocokan setiap kandidat dengan semua lowongan (dice).
 3. **Keluhan Pelamar**
-   - Bar proporsi status keluhan (selesai dan belum) dan proporsi keluhan per kategori, lengkap dengan persen dan jumlahnya.
+   - Pie chart status keluhan (selesai dan belum) dan pie chart keluhan per kategori, lengkap dengan persen dan jumlahnya.
    - Tabel keluhan per divisi dan kategori (pivot).
    - **Rangkuman isi keluhan:** 5 topik keluhan teratas (dikelompokkan dari kata kunci, misalnya jadwal interview atau upload berkas) beserta contohnya.
    - Daftar keluhan, yang belum selesai di atas. Tombol **Lihat** membuka isi keluhan, tanggapan HR, dan status terbaru langsung dari tabel `complaint` (drill-through).

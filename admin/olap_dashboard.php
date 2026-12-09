@@ -46,27 +46,28 @@ function persen($bagian, $total) {
     return $total > 0 ? $bagian / $total * 100 : 0;
 }
 
-// Bar proporsi 100%: $parts = [[label, jumlah, warna latar, warna teks], ...]
-function renderProporsi($judul, $satuan, array $parts) {
+// Pie chart (donut) dengan keterangan: $parts = [[label, jumlah, warna potongan, warna teks persen], ...]
+// Konfigurasinya dikumpulkan per tab di $pieCharts, lalu digambar oleh Chart.js saat tab dibuka.
+$pieCharts = [];
+function renderPie($tab, $id, $judul, $satuan, array $parts) {
+    global $pieCharts;
     $h = fn($s) => htmlspecialchars((string)$s);
     $total = array_sum(array_column($parts, 1));
-    echo '<div class="prop-card">';
-    echo '<div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">';
-    echo '<div class="prop-title">' . $h($judul) . '</div><div class="prop-total">' . $total . ' ' . $h($satuan) . '</div></div>';
-    echo '<div class="prop-bar">';
-    if ($total === 0) {
-        echo '<div class="prop-seg" style="width:100%;background:#e2e8f0;color:#64748b">Tidak ada data</div>';
-    }
-    foreach ($parts as [$label, $n, $bg, $fg]) {
-        if ($n <= 0) continue;
-        $p = $n / $total * 100;
-        echo '<div class="prop-seg" style="width:' . round($p, 3) . '%;background:' . $bg . ';color:' . $fg . '" title="' . $h("$label: $n (" . formatPersen($p) . ')') . '">' . ($p >= 9 ? formatPersen($p) : '') . '</div>';
-    }
-    echo '</div><div class="prop-legend">';
+    $pieCharts[$tab][] = [
+        'id' => $id, 'satuan' => $satuan,
+        'labels' => array_column($parts, 0), 'data' => array_map('intval', array_column($parts, 1)),
+        'colors' => array_column($parts, 2), 'text' => array_column($parts, 3),
+    ];
+    echo '<div class="pie-card">';
+    echo '<div class="pie-title">' . $h($judul) . '</div>';
+    echo '<div class="pie-body">';
+    echo '<div class="pie-box"><canvas id="' . $h($id) . '" aria-label="' . $h($judul) . '" role="img"></canvas></div>';
+    echo '<ul class="pie-legend">';
     foreach ($parts as [$label, $n, $bg]) {
-        echo '<span><i style="background:' . $bg . '"></i>' . $h($label) . ' <b>' . $n . '</b> <em>(' . formatPersen(persen($n, $total)) . ')</em></span>';
+        echo '<li><i style="background:' . $bg . '"></i><span class="lbl">' . $h($label) . '</span>'
+            . '<span class="val"><b>' . $n . '</b> <em>' . formatPersen(persen($n, $total)) . '</em></span></li>';
     }
-    echo '</div></div>';
+    echo '</ul></div></div>';
 }
 
 $e = fn($s) => htmlspecialchars((string)$s);
@@ -321,16 +322,17 @@ require_once __DIR__ . '/../includes/header.php';
     .olap-axes dd { margin:0; font-size:.875rem; font-weight:600; color:#0f172a; }
     .filter-bar label { font-size:.72rem; font-weight:600; color:#64748b; margin-bottom:.15rem; }
     .saran-list { margin:0; padding-left:1.1rem; }
-    .prop-card { border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1rem; height:100%; }
-    .prop-title { font-weight:600; font-size:.9rem; color:#0f172a; }
-    .prop-total { font-size:.85rem; color:#64748b; }
-    .prop-bar { display:flex; height:30px; border-radius:8px; overflow:hidden; background:#f1f5f9; }
-    .prop-seg { display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; white-space:nowrap; overflow:hidden; }
-    .prop-seg + .prop-seg { border-left:2px solid #fff; }
-    .prop-legend { display:flex; flex-wrap:wrap; gap:.35rem 1.1rem; margin-top:.6rem; font-size:.8rem; color:#334155; }
-    .prop-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:.35rem; vertical-align:-1px; }
-    .prop-legend b { color:#0f172a; }
-    .prop-legend em { font-style:normal; color:#64748b; }
+    .pie-card { border:1px solid #e2e8f0; border-radius:12px; padding:1rem 1.1rem; height:100%; }
+    .pie-title { font-weight:600; font-size:.9rem; color:#0f172a; margin-bottom:.5rem; }
+    .pie-body { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; }
+    .pie-box { position:relative; width:200px; height:200px; flex:none; }
+    .pie-legend { list-style:none; margin:0; padding:0; flex:1; min-width:170px; display:grid; gap:.45rem; font-size:.84rem; }
+    .pie-legend li { display:flex; align-items:center; gap:.5rem; }
+    .pie-legend i { width:12px; height:12px; border-radius:4px; flex:none; }
+    .pie-legend .lbl { color:#334155; }
+    .pie-legend .val { margin-left:auto; white-space:nowrap; }
+    .pie-legend b { color:#0f172a; }
+    .pie-legend em { font-style:normal; color:#64748b; margin-left:.25rem; }
     .saran-list li { margin-bottom:.25rem; }
 </style>
 
@@ -446,8 +448,8 @@ require_once __DIR__ . '/../includes/header.php';
                     </dl>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-lg-6"><?php renderProporsi('Lamaran yang diterima', 'lamaran', [['Diterima', $totalDiterima, '#1e40af', '#fff'], ['Tidak diterima', $totalLamaran - $totalDiterima, '#bfdbfe', '#1e3a8a']]); ?></div>
-                        <div class="col-lg-6"><?php renderProporsi('Lamaran menurut tipe program', 'lamaran', $propTipe); ?></div>
+                        <div class="col-lg-6"><?php renderPie('lamaran', 'pieDiterima', 'Lamaran yang diterima', 'lamaran', [['Diterima', $totalDiterima, '#1e40af', '#fff'], ['Tidak diterima', $totalLamaran - $totalDiterima, '#bfdbfe', '#1e3a8a']]); ?></div>
+                        <div class="col-lg-6"><?php renderPie('lamaran', 'pieTipe', 'Lamaran menurut tipe program', 'lamaran', $propTipe); ?></div>
                     </div>
 
                     <div class="row g-4 mb-4">
@@ -555,12 +557,12 @@ require_once __DIR__ . '/../includes/header.php';
                     </dl>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-lg-6"><?php renderProporsi('Kandidat menurut kecocokan terbaiknya', 'kandidat', [
+                        <div class="col-lg-6"><?php renderPie('talent', 'pieKandidat', 'Kandidat menurut kecocokan terbaiknya', 'kandidat', [
                             ['Cocok penuh (100%)', $tier['100'], '#15803d', '#fff'],
                             ['Cukup cocok (50 sampai 99%)', $tier['50'], '#4ade80', '#14532d'],
                             ['Kurang cocok (di bawah 50%)', $tier['kurang'], '#e2e8f0', '#334155'],
                         ]); ?></div>
-                        <div class="col-lg-6"><?php renderProporsi('Semua pasangan kandidat dan lowongan', 'pasangan', [
+                        <div class="col-lg-6"><?php renderPie('talent', 'piePasangan', 'Semua pasangan kandidat dan lowongan', 'pasangan', [
                             ['100%', $pasangan['100'], '#1e40af', '#fff'],
                             ['50 sampai 99%', $pasangan['50'], '#60a5fa', '#fff'],
                             ['1 sampai 49%', $pasangan['1'], '#bfdbfe', '#1e3a8a'],
@@ -635,8 +637,8 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <?php if ($totalComplaint > 0): ?>
                     <div class="row g-3 mb-4">
-                        <div class="col-lg-5"><?php renderProporsi('Status keluhan', 'keluhan', [['Selesai', $totalSolved, '#1e40af', '#fff'], ['Belum selesai', $totalNotSolved, '#f59e0b', '#422006']]); ?></div>
-                        <div class="col-lg-7"><?php renderProporsi('Keluhan menurut kategori', 'keluhan', $propKategori); ?></div>
+                        <div class="col-lg-6"><?php renderPie('keluhan', 'pieStatus', 'Status keluhan', 'keluhan', [['Selesai', $totalSolved, '#1e40af', '#fff'], ['Belum selesai', $totalNotSolved, '#f59e0b', '#422006']]); ?></div>
+                        <div class="col-lg-6"><?php renderPie('keluhan', 'pieKategori', 'Keluhan menurut kategori', 'keluhan', $propKategori); ?></div>
                     </div>
 
                     <div class="olap-label">Keluhan per divisi dan kategori</div>
@@ -804,6 +806,70 @@ require_once __DIR__ . '/../includes/header.php';
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const yearColors = ['#93c5fd', '#1e40af', '#0f766e', '#f59e0b'];
+    const fmtPct = v => v.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+
+    // Persen di tiap potongan pie dan total di tengah donut
+    const pieLabels = {
+        id: 'pieLabels',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const ds = chart.data.datasets[0];
+            const total = ds.data.reduce((a, b) => a + b, 0);
+            if (!total) return;
+            chart.getDatasetMeta(0).data.forEach((arc, i) => {
+                const share = ds.data[i] / total * 100;
+                if (share < 6) return;
+                const pos = arc.tooltipPosition();
+                ctx.save();
+                ctx.fillStyle = ds.textColors[i];
+                ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(fmtPct(share), pos.x, pos.y);
+                ctx.restore();
+            });
+            const { left, right, top, bottom } = chart.chartArea;
+            const cx = (left + right) / 2, cy = (top + bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 22px "Plus Jakarta Sans", system-ui, sans-serif';
+            ctx.fillText(String(total), cx, cy - 8);
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 11px "Plus Jakarta Sans", system-ui, sans-serif';
+            ctx.fillText(chart.config.options.satuan, cx, cy + 12);
+            ctx.restore();
+        }
+    };
+    const pies = <?= $js((object)$pieCharts) ?>;
+    function drawPies(tab) {
+        (pies[tab] || []).forEach(p => {
+            const total = p.data.reduce((a, b) => a + b, 0);
+            new Chart(document.getElementById(p.id), {
+                type: 'doughnut',
+                data: {
+                    labels: p.labels,
+                    datasets: [{
+                        data: total ? p.data : [1],
+                        backgroundColor: total ? p.colors : ['#e2e8f0'],
+                        textColors: p.text,
+                        borderColor: '#ffffff', borderWidth: 3, hoverOffset: 8, borderRadius: 4
+                    }]
+                },
+                options: {
+                    satuan: p.satuan,
+                    maintainAspectRatio: false, cutout: '52%', layout: { padding: 6 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: total > 0, callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed + ' (' + fmtPct(ctx.parsed / total * 100) + ')' } }
+                    }
+                },
+                plugins: [pieLabels]
+            });
+        });
+    }
+
     const built = {};
     const charts = {
         lamaran: function () {
@@ -845,7 +911,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     function show(key) {
-        if (!built[key]) { built[key] = true; charts[key](); }
+        if (!built[key]) { built[key] = true; drawPies(key); charts[key](); }
         const input = document.getElementById('tabInput');
         if (input) input.value = key;
         const url = new URL(window.location);
