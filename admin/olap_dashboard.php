@@ -195,7 +195,7 @@ if ($dw) {
             }
         }
 
-        // Ringkasan isi keluhan: topik (berdasarkan kata kunci) dan kata yang paling sering muncul
+        // Ringkasan isi keluhan: topik ditentukan dari kata kunci di subjek dan isi keluhan
         $topikKataKunci = [
             'Jadwal interview' => ['jadwal', 'interview', 'reschedule', 'meet', 'wawancara'],
             'Status dan hasil seleksi' => ['status', 'hasil', 'seleksi', 'penolakan', 'feedback', 'kabar', 'review'],
@@ -206,9 +206,7 @@ if ($dw) {
             'Halaman website' => ['halaman', 'website', 'lambat', 'tombol', 'error', 'browser'],
             'Talent pool dan program' => ['talent', 'magang', 'program'],
         ];
-        $stopwords = array_flip(explode(' ', 'yang dan di ke dari untuk dengan saya apakah ada tidak sudah belum bisa akan pada ini itu atau sampai mohon sehingga tetapi juga lagi masih satu dua tiga hari lama selalu setiap sebelumnya sebelum sekarang lain berbeda muncul pesan dicek tanpa saat bagi kami anda melalui tersebut agar oleh sebagai karena adalah'));
         $topik = [];
-        $kata = [];
         foreach ($detailKeluhan as $d) {
             $words = preg_split('/[^a-z0-9]+/', strtolower($d['subject'] . ' ' . $d['description']), -1, PREG_SPLIT_NO_EMPTY);
             $skor = [];
@@ -220,14 +218,9 @@ if ($dw) {
             $namaTopik = $skor[$topNama] > 0 ? $topNama : 'Lainnya';
             $topik[$namaTopik]['jumlah'] = ($topik[$namaTopik]['jumlah'] ?? 0) + 1;
             $topik[$namaTopik]['contoh'][$d['subject']] = true;
-            foreach (array_unique($words) as $w) {
-                if (strlen($w) >= 3 && !isset($stopwords[$w]) && !ctype_digit($w)) $kata[$w] = ($kata[$w] ?? 0) + 1;
-            }
         }
         uasort($topik, fn($a, $b) => $b['jumlah'] <=> $a['jumlah']);
         $topik5 = array_slice($topik, 0, 5, true);
-        arsort($kata);
-        $kataTeratas = array_slice($kata, 0, 12, true);
 
         // =================== REKOMENDASI BUKAAN ===================
         $tahunAkhir = end($tahunList);
@@ -306,8 +299,6 @@ require_once __DIR__ . '/../includes/header.php';
     .mini-stat { border:1px solid #e2e8f0; border-radius:10px; padding:.75rem 1rem; height:100%; }
     .mini-stat .label { font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#64748b; }
     .mini-stat .value { font-size:1.5rem; font-weight:700; color:#0f172a; font-variant-numeric:tabular-nums; }
-    .word-chip { display:inline-flex; gap:.35rem; align-items:center; border:1px solid #e2e8f0; border-radius:999px; padding:.2rem .7rem; font-size:.8rem; margin:0 .35rem .4rem 0; }
-    .word-chip b { color:#1e40af; }
     .filter-bar label { font-size:.72rem; font-weight:600; color:#64748b; margin-bottom:.15rem; }
     .saran-list { margin:0; padding-left:1.1rem; }
     .saran-list li { margin-bottom:.25rem; }
@@ -650,10 +641,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="border rounded-3 p-3 mb-4">
-                        <div class="fw-semibold mb-3">Rangkuman isi keluhan</div>
-                        <div class="row g-4">
-                            <div class="col-lg-7">
-                                <div class="olap-label">5 topik keluhan teratas</div>
+                        <div class="fw-semibold mb-3">Rangkuman isi keluhan: 5 topik teratas</div>
                                 <table class="table table-sm align-middle mb-0">
                                     <thead class="table-light"><tr><th>#</th><th>Topik</th><th>Contoh keluhan</th><th class="text-end">Jumlah</th></tr></thead>
                                     <tbody>
@@ -667,17 +655,6 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php endforeach; ?>
                                     </tbody>
                                 </table>
-                            </div>
-                            <div class="col-lg-5">
-                                <div class="olap-label">Kata yang paling sering muncul</div>
-                                <div>
-                                    <?php foreach ($kataTeratas as $w => $n): ?>
-                                        <span class="word-chip"><?= $e($w) ?> <b><?= $n ?></b></span>
-                                    <?php endforeach; ?>
-                                </div>
-                                <div class="small text-muted mt-1">Dihitung dari subjek dan isi keluhan. Angka = jumlah keluhan yang memuat kata itu.</div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="olap-label">Daftar keluhan <span class="text-muted fw-normal">(yang belum selesai di atas)</span></div>

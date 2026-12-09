@@ -371,7 +371,7 @@ Di bawah filter ada empat kartu angka: lamaran masuk, diterima (dengan persentas
    - Kotak angka: total, selesai, belum selesai, dan tingkat penyelesaian.
    - Pie chart status keluhan dan pie chart kategori keluhan (dalam persen), serta tabel persentase per kategori.
    - Tabel keluhan per divisi dan kategori (pivot).
-   - **Rangkuman isi keluhan:** 5 topik keluhan teratas (dikelompokkan dari kata kunci, misalnya jadwal interview atau upload berkas) beserta contohnya, dan kata yang paling sering muncul.
+   - **Rangkuman isi keluhan:** 5 topik keluhan teratas (dikelompokkan dari kata kunci, misalnya jadwal interview atau upload berkas) beserta contohnya.
    - Daftar keluhan, yang belum selesai di atas. Tombol **Lihat** membuka isi keluhan, tanggapan HR, dan status terbaru langsung dari tabel `complaint` (drill-through).
 4. **Rekomendasi Bukaan**
    - Tabel per divisi: lamaran, diterima, tingkat diterima, perubahan jumlah lamaran dari tahun lalu, jumlah kandidat talent pool yang cocok, keluhan yang belum selesai, dan **saran** untuk bukaan berikutnya.
