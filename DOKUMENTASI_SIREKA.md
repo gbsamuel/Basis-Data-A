@@ -368,10 +368,10 @@ Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen te
    - Grafik perbandingan tahunan jumlah lamaran per kuartal (2025 dan 2026).
    - Grafik dan tabel per divisi: lamaran per tahun, jumlah diterima, dan tingkat diterima.
    - Tabel rincian divisi x tipe program x kuartal, dengan baris Jumlah per divisi (roll-up).
-2. **Talent Pool**
+2. **Talent Pool** (alurnya: ditolak, disimpan di talent pool, dicarikan posisi lain)
+   - Pie chart pelamar yang ditolak: berapa yang masuk talent pool dan berapa yang tidak.
    - Pie chart kandidat menurut kecocokan terbaiknya (100%, 50 sampai 99%, di bawah 50%), khusus untuk lowongan tipe Kerja.
-   - Tabel kandidat yang cocok (minimal 50%) untuk tiap lowongan: lowongan, divisi, nama kandidat, dan persen kecocokan.
-   - Tabel lowongan yang paling cocok untuk tiap kandidat (drill-down).
+   - Tabel kandidat talent pool dan potensinya: dulu ditolak di lowongan mana, berpotensi ke mana (sampai 3 lowongan kerja dengan kecocokan minimal 50%), dan persennya.
    - Heatmap persen kecocokan setiap kandidat dengan semua lowongan kerja (dice).
    - Semua tabel di tab ini ditampilkan 10 baris per halaman.
 3. **Keluhan Pelamar**

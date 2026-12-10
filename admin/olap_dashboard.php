@@ -181,7 +181,7 @@ if ($dw) {
         // Talent pool khusus lowongan tipe Kerja, jadi filter tipe program tidak dipakai di sini
         [$wT, $pT] = buildWhere($filters, ['tahun' => 't.tahun', 'kuartal' => 't.kuartal', 'divisi' => 'j.nama_divisi']);
         $dw2Rows = dwQuery($dw, "
-            SELECT p.nama AS kandidat, p.skill_dimiliki, j.nama_job, j.nama_divisi, j.skill AS skill_job,
+            SELECT p.nik, p.nama AS kandidat, p.skill_dimiliki, j.nama_job, j.nama_divisi, j.skill AS skill_job,
                    f.jumlah_skill_cocok, f.persen_kecocokan
             FROM FACT_TALENT_POOL f
             JOIN DIM_TIME t    ON t.sk_time    = f.sk_time
@@ -191,7 +191,7 @@ if ($dw) {
             ORDER BY p.nama, j.nama_divisi, j.nama_job
         ", $pT);
         $jobs = $matrix = $kandidat = $best = [];
-        $talentPerDivisi = $talentPerJob = [];
+        $talentPerDivisi = [];
         foreach ($dw2Rows as $r) {
             $jobs[$r['nama_job']] = ['divisi' => $r['nama_divisi'], 'skill' => $r['skill_job']];
             $kandidat[$r['kandidat']] = $r['skill_dimiliki'];
@@ -201,11 +201,32 @@ if ($dw) {
             }
             if ($r['persen_kecocokan'] >= 50) {
                 $talentPerDivisi[$r['nama_divisi']][$r['kandidat']] = true;
-                $talentPerJob[$r['nama_job']][] = $r;
             }
         }
         uasort($jobs, fn($a, $b) => strcmp($a['divisi'], $b['divisi']));
         uasort($best, fn($a, $b) => $b['persen_kecocokan'] <=> $a['persen_kecocokan']);
+
+        // Asal kandidat diambil dari sireka_db: pelamar yang ditolak, dan lamaran yang membawanya ke talent pool
+        [$wR, $pR] = buildWhere($filters, ['tahun' => 'YEAR(a.applied_at)', 'kuartal' => "CONCAT('Q', QUARTER(a.applied_at))", 'divisi' => 'd.nama_divisi']);
+        $stmt = getDB()->prepare("
+            SELECT COUNT(DISTINCT a.nik) AS ditolak, COUNT(DISTINCT t.nik) AS masuk
+            FROM application a
+            JOIN job j      ON j.id_job = a.id_job
+            JOIN division d ON d.id_division = j.id_division
+            LEFT JOIN talent_pool t ON t.nik = a.nik
+            WHERE a.current_status = 'Rejected' $wR
+        ");
+        $stmt->execute($pR);
+        $ditolak = $stmt->fetch();
+        $asalTalent = [];
+        foreach (getDB()->query("
+            SELECT t.nik, j.nama_job
+            FROM talent_pool t
+            JOIN application a ON a.id_application = t.source_application AND a.current_status = 'Rejected'
+            JOIN job j ON j.id_job = a.id_job
+        ")->fetchAll() as $r) {
+            $asalTalent[$r['nik']] = $r['nama_job'];
+        }
 
         // =================== KELUHAN (FACT_COMPLAINT) ===================
         [$wC, $pC] = buildWhere($filters, ['tahun' => 't.tahun', 'kuartal' => 't.kuartal', 'divisi' => 'd.nama_divisi']);
@@ -587,7 +608,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- ===================== TALENT POOL ===================== -->
                 <div class="tab-pane <?= $tab === 'talent' ? 'show active' : '' ?>" id="pane-talent">
                     <h5 class="fw-bold mb-1">Kecocokan Skill Talent Pool</h5>
-                    <p class="olap-intro">Cari kandidat di talent pool yang skill-nya paling sesuai dengan lowongan yang sedang dibuka, sebelum membuka rekrutmen baru. Talent pool hanya untuk lowongan tipe Kerja.</p>
+                    <p class="olap-intro">Pelamar yang ditolak tetapi masih potensial disimpan di talent pool. Di sini terlihat siapa saja mereka dan lowongan kerja mana yang cocok untuk mereka, sebelum membuka rekrutmen baru.</p>
                     <dl class="olap-axes">
                         <div><dt>Sumbu X</dt><dd>Lowongan</dd></div>
                         <div><dt>Sumbu Y</dt><dd>Kandidat</dd></div>
@@ -596,7 +617,11 @@ require_once __DIR__ . '/../includes/header.php';
                     </dl>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-12"><?php renderPie('talent', 'pieKandidat', 'Kandidat menurut kecocokan terbaiknya', 'kandidat', [
+                        <div class="col-lg-6"><?php renderPie('talent', 'pieDitolak', 'Pelamar yang ditolak', 'orang', [
+                            ['Masuk talent pool', (int)$ditolak['masuk'], '#1e40af', '#fff'],
+                            ['Tidak masuk talent pool', (int)$ditolak['ditolak'] - (int)$ditolak['masuk'], '#e2e8f0', '#334155'],
+                        ], false); ?></div>
+                        <div class="col-lg-6"><?php renderPie('talent', 'pieKandidat', 'Kandidat menurut kecocokan terbaiknya', 'kandidat', [
                             ['Cocok penuh (100%)', $tier['100'], '#15803d', '#fff'],
                             ['Cukup cocok (50 sampai 99%)', $tier['50'], '#4ade80', '#14532d'],
                             ['Kurang cocok (di bawah 50%)', $tier['kurang'], '#e2e8f0', '#334155'],
@@ -604,45 +629,29 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <?php if ($best): ?>
-                    <?php olapHead('Kandidat yang cocok untuk tiap lowongan', false, 'Lowongan kerja'); ?>
-                    <div class="small text-muted mb-2">Kandidat dengan kecocokan minimal 50%, diurutkan dari yang paling cocok di tiap lowongan.</div>
-                    <?php if ($talentPerJob): ?>
-                    <div class="table-responsive mb-4">
-                        <table class="table table-sm table-hover align-middle mb-0" data-paginate="10">
-                            <thead class="table-light"><tr><th>Lowongan</th><th>Divisi</th><th>Nama kandidat</th><th class="text-end">Kecocokan</th></tr></thead>
-                            <tbody>
-                            <?php foreach ($jobs as $job => $info):
-                                $cocok = $talentPerJob[$job] ?? [];
-                                usort($cocok, fn($a, $b) => $b['persen_kecocokan'] <=> $a['persen_kecocokan']);
-                                foreach ($cocok as $r): ?>
-                                <tr>
-                                    <td class="fw-semibold"><?= $e($job) ?></td>
-                                    <td class="small"><?= $e($info['divisi']) ?></td>
-                                    <td><?= $e($r['kandidat']) ?></td>
-                                    <td class="text-end fw-semibold"><?= formatPersen($r['persen_kecocokan']) ?></td>
-                                </tr>
-                            <?php endforeach; endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                    <?php else: ?>
-                    <div class="alert alert-light border small">Belum ada kandidat dengan kecocokan minimal 50% untuk filter ini.</div>
-                    <?php endif; ?>
-
-                    <?php olapHead('Lowongan yang paling cocok untuk tiap kandidat', false, 'Lowongan kerja'); ?>
+                    <?php olapHead('Kandidat talent pool dan potensinya', false, 'Lowongan kerja'); ?>
+                    <div class="small text-muted mb-2">Sampai 3 lowongan kerja yang paling cocok untuk tiap kandidat, dengan kecocokan minimal 50%.</div>
                     <div class="table-responsive mb-4">
                         <table class="table table-sm table-hover align-middle mb-0" data-paginate="10">
                             <thead class="table-light">
-                                <tr><th>Kandidat</th><th>Skill kandidat</th><th>Lowongan</th><th>Skill yang dibutuhkan</th><th class="text-end">Kecocokan</th></tr>
+                                <tr><th>Kandidat</th><th>Dulu ditolak di</th><th>Berpotensi ke</th><th class="text-end">Kecocokan</th></tr>
                             </thead>
                             <tbody>
-                            <?php foreach ($best as $nama => $b): ?>
+                            <?php foreach ($best as $nama => $b):
+                                $potensi = array_filter($matrix[$nama], fn($r) => $r['persen_kecocokan'] >= 50);
+                                usort($potensi, fn($x, $y) => $y['persen_kecocokan'] <=> $x['persen_kecocokan']);
+                                $potensi = array_slice($potensi, 0, 3); ?>
                                 <tr>
                                     <td class="fw-semibold"><?= $e($nama) ?></td>
-                                    <td class="small"><?= $e($kandidat[$nama] ?: '-') ?></td>
-                                    <td><?= $e($b['nama_job']) ?><div class="small text-muted"><?= $e($b['nama_divisi']) ?></div></td>
-                                    <td class="small"><?= $e($b['skill_job'] ?: '-') ?></td>
-                                    <td class="text-end fw-semibold"><?= formatPersen($b['persen_kecocokan']) ?></td>
+                                    <td class="small"><?= $e($asalTalent[$b['nik']] ?? '-') ?></td>
+                                    <td class="small">
+                                        <?php foreach ($potensi as $r): ?><div><?= $e($r['nama_job']) ?> <span class="text-muted">(<?= $e($r['nama_divisi']) ?>)</span></div><?php endforeach; ?>
+                                        <?php if (!$potensi): ?><span class="text-muted">Belum ada lowongan yang cocok</span><?php endif; ?>
+                                    </td>
+                                    <td class="text-end small fw-semibold">
+                                        <?php foreach ($potensi as $r): ?><div><?= formatPersen($r['persen_kecocokan']) ?></div><?php endforeach; ?>
+                                        <?php if (!$potensi): ?>-<?php endif; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>
