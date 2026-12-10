@@ -682,7 +682,6 @@ require_once __DIR__ . '/../includes/header.php';
                             </tbody>
                         </table>
                     </div>
-                    <p class="small text-muted mt-2 mb-0">Arahkan kursor ke nama lowongan untuk melihat skill yang dibutuhkan.</p>
                     <?php else: ?>
                     <div class="alert alert-light border small">Tidak ada kandidat talent pool untuk filter ini.</div>
                     <?php endif; ?>
