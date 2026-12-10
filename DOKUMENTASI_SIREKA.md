@@ -354,6 +354,7 @@ File: `admin/olap_dashboard.php`. Bisa dibuka oleh role `admin` dan `hr`, lewat 
 Di bagian atas ada filter **Tahun**, **Kuartal**, **Divisi**, dan **Tipe program**. Filter ini berlaku di semua tab, dan tab yang sedang dibuka tetap tersimpan saat filter diganti. Pengecualian:
 - Grafik **perbandingan tahunan** selalu menampilkan semua tahun.
 - Filter tipe program tidak berlaku untuk keluhan, karena keluhan tidak terikat ke satu lowongan.
+- Talent pool khusus lowongan tipe **Kerja**, jadi filter tipe program tidak berlaku di tab Talent Pool dan kolom talent pool di tab Rekomendasi.
 
 Setiap pie chart, grafik, dan tabel punya **label cakupan** di bawah judulnya (misalnya "Semua tahun", "Tahun 2025", atau "Q1 2025", lalu divisi dan tipe program), supaya jelas data yang ditampilkan itu untuk periode apa. Label ikut berubah mengikuti filter. Grafik perbandingan tahunan selalu berlabel "Semua tahun", dan label tipe program tidak muncul di tab Keluhan karena filter itu tidak berlaku untuk keluhan.
 
@@ -363,31 +364,24 @@ Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen te
 
 1. **Tren Lamaran**
    - Pie chart lamaran diterima dan tidak diterima, serta pie chart lamaran per tipe program.
-   - Grafik lamaran masuk dan diterima per kuartal.
+   - Grafik garis jumlah lamaran per kuartal, satu garis per divisi.
    - Grafik perbandingan tahunan jumlah lamaran per kuartal (2025 dan 2026).
    - Grafik dan tabel per divisi: lamaran per tahun, jumlah diterima, dan tingkat diterima.
    - Tabel rincian divisi x tipe program x kuartal, dengan baris Jumlah per divisi (roll-up).
 2. **Talent Pool**
-   - Pie chart kandidat menurut kecocokan terbaiknya (100%, 50 sampai 99%, di bawah 50%), serta sebaran kecocokan semua pasangan kandidat dan lowongan.
+   - Pie chart kandidat menurut kecocokan terbaiknya (100%, 50 sampai 99%, di bawah 50%), khusus untuk lowongan tipe Kerja.
+   - Tabel kandidat yang cocok (minimal 50%) untuk tiap lowongan: lowongan, divisi, nama kandidat, dan persen kecocokan.
    - Tabel lowongan yang paling cocok untuk tiap kandidat (drill-down).
-   - Heatmap persen kecocokan setiap kandidat dengan semua lowongan (dice).
+   - Heatmap persen kecocokan setiap kandidat dengan semua lowongan kerja (dice).
+   - Semua tabel di tab ini ditampilkan 10 baris per halaman.
 3. **Keluhan Pelamar**
-   - Pie chart status keluhan (selesai dan belum) dan pie chart keluhan per kategori, lengkap dengan persen dan jumlahnya.
+   - Pie chart status keluhan (selesai dan belum) dan pie chart keluhan per kategori, lengkap dengan persen dan jumlahnya. Klik potongan pie status untuk membuka daftar keluhannya (drill-down).
    - Tabel keluhan per divisi dan kategori (pivot).
-   - **Rangkuman isi keluhan:** 5 topik keluhan teratas (dikelompokkan dari kata kunci, misalnya jadwal interview atau upload berkas) beserta contohnya.
-   - Daftar keluhan, yang belum selesai di atas. Tombol **Lihat** membuka isi keluhan, tanggapan HR, dan status terbaru langsung dari tabel `complaint` (drill-through).
+   - **Rangkuman isi keluhan:** pie chart 5 topik keluhan teratas (dikelompokkan dari kata kunci, misalnya jadwal interview atau upload berkas) beserta contohnya.
+   - Daftar keluhan, yang belum selesai di atas, dengan filter Semua / Belum selesai / Selesai dan 10 baris per halaman. Tombol **Lihat** membuka isi keluhan, tanggapan HR, dan status terbaru langsung dari tabel `complaint` (drill-through).
 4. **Rekomendasi Bukaan**
    - Tabel per divisi: lamaran, diterima, tingkat diterima, perubahan jumlah lamaran dari tahun lalu, jumlah kandidat talent pool yang cocok, keluhan yang belum selesai, dan **saran** untuk bukaan berikutnya.
    - Saran dibuat otomatis dari aturan sederhana: peminat naik banyak (tambah kuota), peminat turun atau sedikit (perluas promosi), banyak pelamar tapi sedikit yang diterima (perjelas syarat skill), ada kandidat talent pool yang cocok (hubungi dulu), dan ada keluhan terbuka (selesaikan dulu).
-   - Tabel kandidat talent pool terdekat untuk tiap lowongan (sampai 3 kandidat, yang cocok minimal 50% ditandai hijau). Tabel ini selalu terisi.
-
-### 8.4 Interaksi tambahan
-
-- Grafik tren lamaran berupa grafik garis: satu garis per divisi dari kuartal ke kuartal.
-- Tabel kecocokan kandidat dan tabel lowongan paling cocok di tab Talent Pool ditampilkan 10 baris per halaman.
-- Pie "Semua pasangan kandidat dan lowongan" sudah dihapus.
-- Di tab Keluhan, klik potongan "Selesai" atau "Belum selesai" pada pie Status keluhan untuk membuka daftar keluhannya (drill-down), lengkap dengan jumlah per kategori.
-- Rangkuman 5 topik keluhan ditampilkan sebagai pie chart dengan contoh keluhan tiap topik.
 
 ---
 
@@ -400,7 +394,7 @@ File: `UAS/05_seed_dummy_olap.sql` (salinannya juga di `SIREKA_DW_FINAL/`). Dija
 | DW | Kombinasi yang dicek | Terisi |
 |---|---|---|
 | Tren Lamaran | tahun x kuartal x divisi x tipe program | 224 dari 224 |
-| Talent Pool | tahun x kuartal x divisi x tipe program | 224 dari 224 |
+| Talent Pool (data warehouse; dashboard hanya memakai tipe Kerja) | tahun x kuartal x divisi x tipe program | 224 dari 224 |
 | Keluhan | tahun x kuartal x divisi | 56 dari 56 |
 
 Selain itu seluruh 224 kombinasi filter di dashboard sudah dicoba dan tidak ada bagian halaman yang kosong.

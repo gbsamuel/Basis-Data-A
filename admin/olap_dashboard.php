@@ -62,7 +62,8 @@ function scopeChips($semuaTahun = false, $tipe = true) {
     elseif ($tahun !== '') $waktu = "Tahun $tahun";
     else $waktu = "$kuartal, semua tahun";
     $chips = [[$waktu, true], [$filters['divisi'] !== '' ? $filters['divisi'] : 'Semua divisi', $filters['divisi'] !== '']];
-    if ($tipe) $chips[] = [$filters['tipe'] !== '' ? $filters['tipe'] : 'Semua tipe program', $filters['tipe'] !== ''];
+    if (is_string($tipe)) $chips[] = [$tipe, true]; // cakupan tetap, tidak mengikuti filter
+    elseif ($tipe) $chips[] = [$filters['tipe'] !== '' ? $filters['tipe'] : 'Semua tipe program', $filters['tipe'] !== ''];
     echo '<div class="scope-row">';
     foreach ($chips as $i => [$text, $aktif]) {
         echo '<span class="scope-chip' . ($i === 0 ? ' time' : '') . ($aktif && $i > 0 ? ' on' : '') . '">' . $h($text) . '</span>';
@@ -177,7 +178,8 @@ if ($dw) {
         ksort($cube);
 
         // =================== TALENT POOL (FACT_TALENT_POOL) ===================
-        [$wT, $pT] = buildWhere($filters, ['tahun' => 't.tahun', 'kuartal' => 't.kuartal', 'divisi' => 'j.nama_divisi', 'tipe' => 'j.tipe_program']);
+        // Talent pool khusus lowongan tipe Kerja, jadi filter tipe program tidak dipakai di sini
+        [$wT, $pT] = buildWhere($filters, ['tahun' => 't.tahun', 'kuartal' => 't.kuartal', 'divisi' => 'j.nama_divisi']);
         $dw2Rows = dwQuery($dw, "
             SELECT p.nama AS kandidat, p.skill_dimiliki, j.nama_job, j.nama_divisi, j.skill AS skill_job,
                    f.jumlah_skill_cocok, f.persen_kecocokan
@@ -185,13 +187,12 @@ if ($dw) {
             JOIN DIM_TIME t    ON t.sk_time    = f.sk_time
             JOIN DIM_PELAMAR p ON p.sk_pelamar = f.sk_pelamar
             JOIN DIM_JOB j     ON j.sk_job     = f.sk_job
-            WHERE 1=1 $wT
+            WHERE j.tipe_program = 'Kerja' $wT
             ORDER BY p.nama, j.nama_divisi, j.nama_job
         ", $pT);
         $jobs = $matrix = $kandidat = $best = [];
-        $talentPerDivisi = $talentPerJob = $terdekatPerJob = [];
+        $talentPerDivisi = $talentPerJob = [];
         foreach ($dw2Rows as $r) {
-            $terdekatPerJob[$r['nama_job']][] = $r;
             $jobs[$r['nama_job']] = ['divisi' => $r['nama_divisi'], 'skill' => $r['skill_job']];
             $kandidat[$r['kandidat']] = $r['skill_dimiliki'];
             $matrix[$r['kandidat']][$r['nama_job']] = $r;
@@ -307,7 +308,7 @@ if ($dw) {
                 $saran[] = "Tingkat diterima " . formatPersen($rate) . ". Proses seleksi sudah efektif, bukaan serupa bisa diulang.";
             }
             if ($nTalent > 0) {
-                $saran[] = "Ada $nTalent kandidat talent pool dengan kecocokan minimal 50%. Hubungi mereka dulu sebelum membuka rekrutmen baru.";
+                $saran[] = "Ada $nTalent kandidat talent pool dengan kecocokan minimal 50% untuk lowongan kerja. Hubungi mereka dulu sebelum membuka rekrutmen baru.";
             }
             if ($nOpen > 0) {
                 $saran[] = "Masih ada $nOpen keluhan pelamar yang belum selesai. Selesaikan sebelum bukaan berikutnya.";
@@ -317,7 +318,6 @@ if ($dw) {
             }
             $rekomendasi[$dv] = compact('l', 'dt', 'rate', 'now', 'prev', 'growth', 'nTalent', 'nOpen', 'saran');
         }
-        ksort($terdekatPerJob);
     } catch (Throwable $ex) {
         $errorMsg = $ex->getMessage();
     }
@@ -370,7 +370,8 @@ require_once __DIR__ . '/../includes/header.php';
     .pie-legend[data-for="pieStatus"] li { cursor:pointer; border-radius:6px; padding:.2rem .35rem; }
     .pie-legend[data-for="pieStatus"] li:hover { background:#f1f5f9; }
     .drill-box { border:1px solid #bfdbfe; border-radius:12px; padding:1rem 1.1rem; background:#f8fbff; scroll-margin-top:90px; }
-    .table-pager { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; font-size:.8rem; color:#64748b; }
+    .table-responsive:has(+ .table-pager) { margin-bottom:0 !important; }
+    .table-pager { margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; font-size:.8rem; color:#64748b; }
     .pie-legend i { width:12px; height:12px; border-radius:4px; flex:none; }
     .pie-legend .lbl { color:#334155; }
     .pie-legend .val { margin-left:auto; white-space:nowrap; }
@@ -586,7 +587,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- ===================== TALENT POOL ===================== -->
                 <div class="tab-pane <?= $tab === 'talent' ? 'show active' : '' ?>" id="pane-talent">
                     <h5 class="fw-bold mb-1">Kecocokan Skill Talent Pool</h5>
-                    <p class="olap-intro">Cari kandidat di talent pool yang skill-nya paling sesuai dengan lowongan yang sedang dibuka, sebelum membuka rekrutmen baru.</p>
+                    <p class="olap-intro">Cari kandidat di talent pool yang skill-nya paling sesuai dengan lowongan yang sedang dibuka, sebelum membuka rekrutmen baru. Talent pool hanya untuk lowongan tipe Kerja.</p>
                     <dl class="olap-axes">
                         <div><dt>Sumbu X</dt><dd>Lowongan</dd></div>
                         <div><dt>Sumbu Y</dt><dd>Kandidat</dd></div>
@@ -599,11 +600,36 @@ require_once __DIR__ . '/../includes/header.php';
                             ['Cocok penuh (100%)', $tier['100'], '#15803d', '#fff'],
                             ['Cukup cocok (50 sampai 99%)', $tier['50'], '#4ade80', '#14532d'],
                             ['Kurang cocok (di bawah 50%)', $tier['kurang'], '#e2e8f0', '#334155'],
-                        ]); ?></div>
+                        ], 'Lowongan kerja'); ?></div>
                     </div>
 
                     <?php if ($best): ?>
-                    <?php olapHead('Lowongan yang paling cocok untuk tiap kandidat'); ?>
+                    <?php olapHead('Kandidat yang cocok untuk tiap lowongan', false, 'Lowongan kerja'); ?>
+                    <div class="small text-muted mb-2">Kandidat dengan kecocokan minimal 50%, diurutkan dari yang paling cocok di tiap lowongan.</div>
+                    <?php if ($talentPerJob): ?>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-hover align-middle mb-0" data-paginate="10">
+                            <thead class="table-light"><tr><th>Lowongan</th><th>Divisi</th><th>Nama kandidat</th><th class="text-end">Kecocokan</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($jobs as $job => $info):
+                                $cocok = $talentPerJob[$job] ?? [];
+                                usort($cocok, fn($a, $b) => $b['persen_kecocokan'] <=> $a['persen_kecocokan']);
+                                foreach ($cocok as $r): ?>
+                                <tr>
+                                    <td class="fw-semibold"><?= $e($job) ?></td>
+                                    <td class="small"><?= $e($info['divisi']) ?></td>
+                                    <td><?= $e($r['kandidat']) ?></td>
+                                    <td class="text-end fw-semibold"><?= formatPersen($r['persen_kecocokan']) ?></td>
+                                </tr>
+                            <?php endforeach; endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php else: ?>
+                    <div class="alert alert-light border small">Belum ada kandidat dengan kecocokan minimal 50% untuk filter ini.</div>
+                    <?php endif; ?>
+
+                    <?php olapHead('Lowongan yang paling cocok untuk tiap kandidat', false, 'Lowongan kerja'); ?>
                     <div class="table-responsive mb-4">
                         <table class="table table-sm table-hover align-middle mb-0" data-paginate="10">
                             <thead class="table-light">
@@ -624,7 +650,7 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                        <?php olapHead('Kecocokan setiap kandidat dengan semua lowongan', false, true, true); ?>
+                        <?php olapHead('Kecocokan setiap kandidat dengan semua lowongan', false, 'Lowongan kerja', true); ?>
                         <div class="small text-muted">Makin gelap warnanya, makin cocok</div>
                     </div>
                     <div class="table-responsive">
@@ -724,14 +750,19 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="mb-4"><?php renderPie('keluhan', 'pieTopik', 'Rangkuman isi keluhan: 5 topik teratas', 'keluhan', $propTopik, false, $contohTopik); ?></div>
 
                     <?php olapHead('Daftar keluhan (yang belum selesai di atas)', false, false); ?>
+                    <div class="btn-group btn-group-sm mb-2" role="group" aria-label="Filter status keluhan" id="filterKeluhan">
+                        <button type="button" class="btn btn-outline-primary active" data-status="">Semua (<?= $totalComplaint ?>)</button>
+                        <button type="button" class="btn btn-outline-primary" data-status="belum">Belum selesai (<?= $totalNotSolved ?>)</button>
+                        <button type="button" class="btn btn-outline-primary" data-status="selesai">Selesai (<?= $totalSolved ?>)</button>
+                    </div>
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0">
+                        <table class="table table-sm table-hover align-middle mb-0" id="daftarKeluhan" data-paginate="10">
                             <thead class="table-light">
                                 <tr><th>Tanggal</th><th>Pelamar</th><th>Kategori</th><th>Subjek</th><th>Divisi</th><th>Status</th><th></th></tr>
                             </thead>
                             <tbody>
                             <?php foreach ($dw3Rows as $r): $d = $detailKeluhan[$r['id_complaint']] ?? null; ?>
-                                <tr>
+                                <tr data-status="<?= $r['solved'] ? 'selesai' : 'belum' ?>">
                                     <td class="text-nowrap small"><?= $e(formatTanggalIndo($r['tanggal'])) ?></td>
                                     <td><?= $e($r['nama_pelamar']) ?></td>
                                     <td class="small"><?= $e($r['kategori'] ?? '-') ?></td>
@@ -789,32 +820,6 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
                     <div class="small text-muted mb-4">Kolom <?= $e($tahunSebelum ? "$tahunSebelum ke $tahunAkhir" : '') ?> membandingkan jumlah lamaran setahun penuh per divisi dan tidak terpengaruh filter tahun dan kuartal.</div>
 
-                    <?php olapHead('Kandidat talent pool terdekat untuk tiap lowongan'); ?>
-                    <?php if ($terdekatPerJob): ?>
-                    <div class="small text-muted mb-2">Menampilkan sampai 3 kandidat dengan kecocokan tertinggi untuk setiap lowongan. Kandidat dengan kecocokan minimal 50% diberi tanda hijau.</div>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0">
-                            <thead class="table-light"><tr><th>Lowongan</th><th>Divisi</th><th>Kandidat terdekat (kecocokan)</th><th class="text-end">Cocok 50% ke atas</th></tr></thead>
-                            <tbody>
-                            <?php foreach ($terdekatPerJob as $job => $rows): usort($rows, fn($a, $b) => $b['persen_kecocokan'] <=> $a['persen_kecocokan']);
-                                $cocok = count(array_filter($rows, fn($r) => $r['persen_kecocokan'] >= 50)); ?>
-                                <tr>
-                                    <td class="fw-semibold"><?= $e($job) ?></td>
-                                    <td class="small"><?= $e($rows[0]['nama_divisi']) ?></td>
-                                    <td class="small">
-                                        <?php foreach (array_slice($rows, 0, 3) as $r): $ok = $r['persen_kecocokan'] >= 50; ?>
-                                            <span class="d-inline-block me-3 <?= $ok ? 'text-success fw-semibold' : 'text-secondary' ?>"><?= $e($r['kandidat']) ?> (<?= formatPersen($r['persen_kecocokan']) ?>)</span>
-                                        <?php endforeach; ?>
-                                    </td>
-                                    <td class="text-end"><?= $cocok ?> dari <?= count($rows) ?></td>
-                                </tr>
-                            <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                    <?php else: ?>
-                    <div class="alert alert-light border small">Tidak ada kandidat talent pool untuk filter ini.</div>
-                    <?php endif; ?>
                 </div>
 
             </div>
@@ -1050,12 +1055,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Tabel panjang ditampilkan per halaman
-    function paginate(table, size) {
+    function paginate(table, size, match = () => true) {
         const wrap = table.closest('.table-responsive');
         if (wrap.nextElementSibling && wrap.nextElementSibling.classList.contains('table-pager')) wrap.nextElementSibling.remove();
-        const trs = [...table.tBodies[0].rows];
+        const all = [...table.tBodies[0].rows];
+        const trs = all.filter(match);
         const pages = Math.ceil(trs.length / size);
-        trs.forEach((tr, i) => { tr.hidden = i >= size; });
+        all.forEach(tr => { tr.hidden = true; });
+        trs.slice(0, size).forEach(tr => { tr.hidden = false; });
         if (pages <= 1) return;
         let page = 0;
         const bar = document.createElement('div');
@@ -1084,6 +1091,14 @@ document.addEventListener('DOMContentLoaded', function () {
         draw();
     }
     document.querySelectorAll('table[data-paginate]').forEach(t => paginate(t, Number(t.dataset.paginate)));
+
+    document.querySelectorAll('#filterKeluhan button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            btn.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+            const status = btn.dataset.status;
+            paginate(document.getElementById('daftarKeluhan'), 10, tr => !status || tr.dataset.status === status);
+        });
+    });
 });
 </script>
 <?php endif; ?>
