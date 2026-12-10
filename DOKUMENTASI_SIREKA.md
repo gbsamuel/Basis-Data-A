@@ -381,6 +381,14 @@ Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen te
    - Saran dibuat otomatis dari aturan sederhana: peminat naik banyak (tambah kuota), peminat turun atau sedikit (perluas promosi), banyak pelamar tapi sedikit yang diterima (perjelas syarat skill), ada kandidat talent pool yang cocok (hubungi dulu), dan ada keluhan terbuka (selesaikan dulu).
    - Tabel kandidat talent pool terdekat untuk tiap lowongan (sampai 3 kandidat, yang cocok minimal 50% ditandai hijau). Tabel ini selalu terisi.
 
+### 8.4 Interaksi tambahan
+
+- Grafik tren lamaran berupa grafik garis: satu garis per divisi dari kuartal ke kuartal.
+- Tabel kecocokan kandidat dan tabel lowongan paling cocok di tab Talent Pool ditampilkan 10 baris per halaman.
+- Pie "Semua pasangan kandidat dan lowongan" sudah dihapus.
+- Di tab Keluhan, klik potongan "Selesai" atau "Belum selesai" pada pie Status keluhan untuk membuka daftar keluhannya (drill-down), lengkap dengan jumlah per kategori.
+- Rangkuman 5 topik keluhan ditampilkan sebagai pie chart dengan contoh keluhan tiap topik.
+
 ---
 
 ## 9. Data Dummy 2025 sampai 2026

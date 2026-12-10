@@ -77,7 +77,7 @@ function olapHead($judul, $semuaTahun = false, $tipe = true, $flush = false) {
     echo '</div>';
 }
 
-function renderPie($tab, $id, $judul, $satuan, array $parts, $tipe = true) {
+function renderPie($tab, $id, $judul, $satuan, array $parts, $tipe = true, array $catatan = []) {
     global $pieCharts;
     $h = fn($s) => htmlspecialchars((string)$s);
     $total = array_sum(array_column($parts, 1));
@@ -91,9 +91,10 @@ function renderPie($tab, $id, $judul, $satuan, array $parts, $tipe = true) {
     scopeChips(false, $tipe);
     echo '<div class="pie-body">';
     echo '<div class="pie-box"><canvas id="' . $h($id) . '" aria-label="' . $h($judul) . '" role="img"></canvas></div>';
-    echo '<ul class="pie-legend">';
-    foreach ($parts as [$label, $n, $bg]) {
-        echo '<li><i style="background:' . $bg . '"></i><span class="lbl">' . $h($label) . '</span>'
+    echo '<ul class="pie-legend' . ($catatan ? ' wide' : '') . '" data-for="' . $h($id) . '">';
+    foreach ($parts as $i => [$label, $n, $bg]) {
+        $note = isset($catatan[$label]) ? '<small>' . $h('Contoh: ' . $catatan[$label]) . '</small>' : '';
+        echo '<li data-index="' . $i . '"><i style="background:' . $bg . '"></i><span class="lbl">' . $h($label) . $note . '</span>'
             . '<span class="val"><b>' . $n . '</b> <em>' . formatPersen(persen($n, $total)) . '</em></span></li>';
     }
     echo '</ul></div></div>';
@@ -364,6 +365,12 @@ require_once __DIR__ . '/../includes/header.php';
     .scope-chip.time { background:#eff6ff; color:#1e40af; border-color:#bfdbfe; font-weight:600; }
     .scope-chip.on { background:#fef3c7; color:#78350f; border-color:#fde68a; }
     .pie-legend li { display:flex; align-items:center; gap:.5rem; }
+    .pie-legend.wide { flex-basis:620px; gap:.7rem; }
+    .pie-legend small { display:block; color:#64748b; font-size:.74rem; }
+    .pie-legend[data-for="pieStatus"] li { cursor:pointer; border-radius:6px; padding:.2rem .35rem; }
+    .pie-legend[data-for="pieStatus"] li:hover { background:#f1f5f9; }
+    .drill-box { border:1px solid #bfdbfe; border-radius:12px; padding:1rem 1.1rem; background:#f8fbff; scroll-margin-top:90px; }
+    .table-pager { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; font-size:.8rem; color:#64748b; }
     .pie-legend i { width:12px; height:12px; border-radius:4px; flex:none; }
     .pie-legend .lbl { color:#334155; }
     .pie-legend .val { margin-left:auto; white-space:nowrap; }
@@ -451,11 +458,6 @@ require_once __DIR__ . '/../includes/header.php';
 
             $tier = ['100' => 0, '50' => 0, 'kurang' => 0];
             foreach ($best as $b) $tier[$b['persen_kecocokan'] >= 100 ? '100' : ($b['persen_kecocokan'] >= 50 ? '50' : 'kurang')]++;
-            $pasangan = ['100' => 0, '50' => 0, '1' => 0, '0' => 0];
-            foreach ($dw2Rows as $r) {
-                $p = (float)$r['persen_kecocokan'];
-                $pasangan[$p >= 100 ? '100' : ($p >= 50 ? '50' : ($p > 0 ? '1' : '0'))]++;
-            }
 
             $warnaKategori = [['#1e40af', '#fff'], ['#0891b2', '#fff'], ['#16a34a', '#fff'], ['#ca8a04', '#fff'], ['#dc2626', '#fff'], ['#7c3aed', '#fff'], ['#db2777', '#fff'], ['#64748b', '#fff']];
             $propKategori = [];
@@ -489,11 +491,11 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="row g-4 mb-4">
-                        <div class="col-lg-7">
-                            <?php olapHead('Lamaran masuk dan diterima per kuartal'); ?>
-                            <div style="position:relative;height:280px"><canvas id="chartPeriode"></canvas></div>
+                        <div class="col-12">
+                            <?php olapHead('Jumlah lamaran tiap kuartal per divisi'); ?>
+                            <div style="position:relative;height:340px"><canvas id="chartPeriode"></canvas></div>
                         </div>
-                        <div class="col-lg-5">
+                        <div class="col-12">
                             <?php olapHead('Perbandingan tahunan (jumlah lamaran)', true); ?>
                             <div style="position:relative;height:280px"><canvas id="chartTahunan"></canvas></div>
                             <div class="small text-muted mt-1">Grafik ini membandingkan semua tahun, jadi filter tahun dan kuartal tidak berlaku di sini.</div>
@@ -593,23 +595,17 @@ require_once __DIR__ . '/../includes/header.php';
                     </dl>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-lg-6"><?php renderPie('talent', 'pieKandidat', 'Kandidat menurut kecocokan terbaiknya', 'kandidat', [
+                        <div class="col-12"><?php renderPie('talent', 'pieKandidat', 'Kandidat menurut kecocokan terbaiknya', 'kandidat', [
                             ['Cocok penuh (100%)', $tier['100'], '#15803d', '#fff'],
                             ['Cukup cocok (50 sampai 99%)', $tier['50'], '#4ade80', '#14532d'],
                             ['Kurang cocok (di bawah 50%)', $tier['kurang'], '#e2e8f0', '#334155'],
-                        ]); ?></div>
-                        <div class="col-lg-6"><?php renderPie('talent', 'piePasangan', 'Semua pasangan kandidat dan lowongan', 'pasangan', [
-                            ['100%', $pasangan['100'], '#1e40af', '#fff'],
-                            ['50 sampai 99%', $pasangan['50'], '#60a5fa', '#fff'],
-                            ['1 sampai 49%', $pasangan['1'], '#bfdbfe', '#1e3a8a'],
-                            ['0%', $pasangan['0'], '#f1f5f9', '#64748b'],
                         ]); ?></div>
                     </div>
 
                     <?php if ($best): ?>
                     <?php olapHead('Lowongan yang paling cocok untuk tiap kandidat'); ?>
                     <div class="table-responsive mb-4">
-                        <table class="table table-sm table-hover align-middle mb-0">
+                        <table class="table table-sm table-hover align-middle mb-0" data-paginate="10">
                             <thead class="table-light">
                                 <tr><th>Kandidat</th><th>Skill kandidat</th><th>Lowongan</th><th>Skill yang dibutuhkan</th><th class="text-end">Kecocokan</th></tr>
                             </thead>
@@ -632,7 +628,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="small text-muted">Makin gelap warnanya, makin cocok</div>
                     </div>
                     <div class="table-responsive">
-                        <table class="table table-bordered heat-table mb-0">
+                        <table class="table table-bordered heat-table mb-0" data-paginate="10">
                             <thead class="table-light">
                                 <tr>
                                     <th>Kandidat</th>
@@ -676,6 +672,21 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="col-lg-6"><?php renderPie('keluhan', 'pieStatus', 'Status keluhan', 'keluhan', [['Selesai', $totalSolved, '#1e40af', '#fff'], ['Belum selesai', $totalNotSolved, '#f59e0b', '#422006']], false); ?></div>
                         <div class="col-lg-6"><?php renderPie('keluhan', 'pieKategori', 'Keluhan menurut kategori', 'keluhan', $propKategori, false); ?></div>
                     </div>
+                    <div class="small text-muted mb-3"><i class="bi bi-hand-index"></i> Klik bagian "Selesai" atau "Belum selesai" di pie Status keluhan untuk melihat daftarnya.</div>
+
+                    <div class="drill-box mb-4" id="drillKeluhan" hidden>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <div class="fw-semibold" id="drillTitle"></div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="drillClose">Tutup</button>
+                        </div>
+                        <div class="scope-row mb-2" id="drillKategori"></div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>Tanggal</th><th>Pelamar</th><th>Kategori</th><th>Subjek</th><th>Divisi</th><th></th></tr></thead>
+                                <tbody id="drillRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
                     <?php olapHead('Keluhan per divisi dan kategori', false, false); ?>
                     <div class="table-responsive mb-4">
@@ -698,22 +709,19 @@ require_once __DIR__ . '/../includes/header.php';
                         </table>
                     </div>
 
-                    <div class="border rounded-3 p-3 mb-4">
-                        <?php olapHead('Rangkuman isi keluhan: 5 topik teratas', false, false); ?>
-                                <table class="table table-sm align-middle mb-0">
-                                    <thead class="table-light"><tr><th>#</th><th>Topik</th><th>Contoh keluhan</th><th class="text-end">Jumlah</th></tr></thead>
-                                    <tbody>
-                                    <?php $no = 1; foreach ($topik5 as $nama => $t): ?>
-                                        <tr>
-                                            <td><?= $no++ ?></td>
-                                            <td class="fw-semibold"><?= $e($nama) ?></td>
-                                            <td class="small"><?= $e(implode('; ', array_slice(array_keys($t['contoh']), 0, 2))) ?></td>
-                                            <td class="text-end"><?= $t['jumlah'] ?> <span class="text-muted small">(<?= formatPersen(persen($t['jumlah'], $totalComplaint)) ?>)</span></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                    </div>
+                    <?php
+                    $warnaTopik = [['#1e40af', '#fff'], ['#0891b2', '#fff'], ['#16a34a', '#fff'], ['#ca8a04', '#fff'], ['#dc2626', '#fff']];
+                    $propTopik = $contohTopik = [];
+                    $i = 0;
+                    foreach ($topik5 as $nama => $t) {
+                        $propTopik[] = [$nama, $t['jumlah'], $warnaTopik[$i][0], $warnaTopik[$i][1]];
+                        $contohTopik[$nama] = implode('; ', array_slice(array_keys($t['contoh']), 0, 2));
+                        $i++;
+                    }
+                    $sisaTopik = $totalComplaint - array_sum(array_column($topik5, 'jumlah'));
+                    if ($sisaTopik > 0) $propTopik[] = ['Topik lainnya', $sisaTopik, '#cbd5e1', '#334155'];
+                    ?>
+                    <div class="mb-4"><?php renderPie('keluhan', 'pieTopik', 'Rangkuman isi keluhan: 5 topik teratas', 'keluhan', $propTopik, false, $contohTopik); ?></div>
 
                     <?php olapHead('Daftar keluhan (yang belum selesai di atas)', false, false); ?>
                     <div class="table-responsive">
@@ -889,6 +897,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function drawPies(tab) {
         (pies[tab] || []).forEach(p => {
             const total = p.data.reduce((a, b) => a + b, 0);
+            const drill = p.id === 'pieStatus' && total > 0;
             new Chart(document.getElementById(p.id), {
                 type: 'doughnut',
                 data: {
@@ -902,6 +911,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 options: {
                     satuan: p.satuan,
+                    onClick: drill ? (ev, els) => { if (els.length) showDrill(els[0].index === 0); } : undefined,
+                    onHover: drill ? (ev, els) => { ev.native.target.style.cursor = els.length ? 'pointer' : 'default'; } : undefined,
                     maintainAspectRatio: false, cutout: '52%', layout: { padding: 6 },
                     plugins: {
                         legend: { display: false },
@@ -916,16 +927,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const built = {};
     const charts = {
         lamaran: function () {
+            const lineColors = ['#1e40af', '#0891b2', '#16a34a', '#ca8a04', '#dc2626', '#7c3aed', '#db2777'];
             new Chart(document.getElementById('chartPeriode'), {
-                type: 'bar',
+                type: 'line',
                 data: {
                     labels: <?= $js(array_keys($perPeriode)) ?>,
-                    datasets: [
-                        { type: 'bar', label: 'Lamaran masuk', data: <?= $js(array_column(array_values($perPeriode), 'l')) ?>, backgroundColor: '#93c5fd', order: 2 },
-                        { type: 'line', label: 'Diterima', data: <?= $js(array_column(array_values($perPeriode), 'd')) ?>, borderColor: '#1e40af', backgroundColor: '#1e40af', tension: 0.25, order: 1 }
-                    ]
+                    datasets: <?= $js(array_map(fn($dv) => ['label' => $dv, 'data' => array_map(fn($p) => array_sum(array_column($cube[$dv], $p)), array_keys($perPeriode))], array_keys($cube))) ?>
+                        .map((d, i) => Object.assign(d, { borderColor: lineColors[i % lineColors.length], backgroundColor: lineColors[i % lineColors.length], tension: 0.25, pointRadius: 3 }))
                 },
-                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 2 } } } }
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
             });
             new Chart(document.getElementById('chartTahunan'), {
                 type: 'bar',
@@ -970,8 +980,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const rows = <?= $js((object)array_column($dw3Rows, null, 'id_complaint')) ?>;
     const statusLabel = { 'Submitted': 'Dikirim', 'In Review': 'Sedang ditinjau', 'Resolved': 'Diselesaikan', 'Closed': 'Ditutup' };
     const modalEl = document.getElementById('complaintModal');
-    document.querySelectorAll('[data-complaint]').forEach(btn => {
-        btn.addEventListener('click', () => {
+    document.addEventListener('click', ev => {
+            const btn = ev.target.closest('[data-complaint]');
+            if (!btn) return;
             const id = btn.dataset.complaint, d = detail[id], r = rows[id];
             const set = (elId, text) => { document.getElementById(elId).textContent = text; };
             set('cmPelamar', r.nama_pelamar);
@@ -984,8 +995,95 @@ document.addEventListener('DOMContentLoaded', function () {
             set('cmResponse', d.response || 'HR belum menanggapi keluhan ini.');
             set('cmResolved', d.resolved ? 'Diselesaikan ' + d.resolved : '');
             bootstrap.Modal.getOrCreateInstance(modalEl).show();
-        });
     });
+
+    document.querySelectorAll('.pie-legend[data-for="pieStatus"] li').forEach(li => {
+        li.addEventListener('click', () => showDrill(li.dataset.index === '0'));
+    });
+    const drillClose = document.getElementById('drillClose');
+    if (drillClose) drillClose.addEventListener('click', () => { document.getElementById('drillKeluhan').hidden = true; });
+
+    // Drill-down: daftar keluhan dari potongan pie status yang diklik
+    function showDrill(selesai) {
+        const list = Object.values(rows)
+            .filter(r => (Number(r.solved) === 1) === selesai)
+            .sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+        const cell = (tr, text, cls) => { const td = tr.insertCell(); td.textContent = text; if (cls) td.className = cls; return td; };
+        document.getElementById('drillTitle').textContent = 'Keluhan ' + (selesai ? 'yang sudah selesai' : 'yang belum selesai') + ' (' + list.length + ')';
+
+        const perKategori = {};
+        list.forEach(r => { perKategori[r.kategori] = (perKategori[r.kategori] || 0) + 1; });
+        const chips = document.getElementById('drillKategori');
+        chips.replaceChildren(...Object.entries(perKategori).sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+            const s = document.createElement('span');
+            s.className = 'scope-chip';
+            s.textContent = k + ': ' + n;
+            return s;
+        }));
+
+        const body = document.getElementById('drillRows');
+        body.replaceChildren();
+        list.forEach(r => {
+            const d = detail[r.id_complaint];
+            const tr = body.insertRow();
+            cell(tr, d ? d.created : r.tanggal, 'text-nowrap small');
+            cell(tr, r.nama_pelamar);
+            cell(tr, r.kategori || '-', 'small');
+            cell(tr, d ? d.subject : '-', 'small');
+            cell(tr, r.nama_divisi, 'small');
+            const aksi = tr.insertCell();
+            aksi.className = 'text-end';
+            if (d) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'btn btn-sm btn-outline-primary';
+                b.dataset.complaint = r.id_complaint;
+                b.textContent = 'Lihat';
+                aksi.appendChild(b);
+            }
+        });
+        const table = body.closest('table');
+        paginate(table, 10);
+        const box = document.getElementById('drillKeluhan');
+        box.hidden = false;
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Tabel panjang ditampilkan per halaman
+    function paginate(table, size) {
+        const wrap = table.closest('.table-responsive');
+        if (wrap.nextElementSibling && wrap.nextElementSibling.classList.contains('table-pager')) wrap.nextElementSibling.remove();
+        const trs = [...table.tBodies[0].rows];
+        const pages = Math.ceil(trs.length / size);
+        trs.forEach((tr, i) => { tr.hidden = i >= size; });
+        if (pages <= 1) return;
+        let page = 0;
+        const bar = document.createElement('div');
+        bar.className = 'table-pager';
+        const info = document.createElement('span');
+        const nav = document.createElement('div');
+        nav.className = 'btn-group btn-group-sm';
+        const button = (text, step) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-outline-primary';
+            b.textContent = text;
+            b.addEventListener('click', () => { page += step; draw(); });
+            return b;
+        };
+        const prev = button('Sebelumnya', -1), next = button('Berikutnya', 1);
+        function draw() {
+            trs.forEach((tr, i) => { tr.hidden = i < page * size || i >= (page + 1) * size; });
+            info.textContent = 'Halaman ' + (page + 1) + ' dari ' + pages + ' (' + (page * size + 1) + ' sampai ' + Math.min((page + 1) * size, trs.length) + ' dari ' + trs.length + ')';
+            prev.disabled = page === 0;
+            next.disabled = page === pages - 1;
+        }
+        nav.append(prev, next);
+        bar.append(info, nav);
+        wrap.after(bar);
+        draw();
+    }
+    document.querySelectorAll('table[data-paginate]').forEach(t => paginate(t, Number(t.dataset.paginate)));
 });
 </script>
 <?php endif; ?>
