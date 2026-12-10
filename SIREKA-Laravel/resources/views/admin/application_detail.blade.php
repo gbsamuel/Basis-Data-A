@@ -189,14 +189,16 @@
                                 <textarea name="notes" rows="3" class="form-control" placeholder="Tuliskan catatan internal atau alasan keputusan..."></textarea>
                             </div>
 
+                            @if ($bisaTalentPool)
                             <!-- Muncul hanya saat status Rejected dipilih -->
                             <div id="talentPoolBox" class="mb-3 p-3 bg-light rounded-3 border d-none">
                                 <div class="form-check mb-2">
                                     <input class="form-check-input" type="checkbox" name="add_talent_pool" id="addTalentPool" value="1">
                                     <label class="form-check-label small fw-semibold" for="addTalentPool">Masukkan ke Talent Pool</label>
                                 </div>
-                                <textarea name="talent_reason" rows="2" class="form-control form-control-sm" placeholder="Alasan kandidat disimpan, cth: kuota penuh, portofolio kuat"></textarea>
+                                <textarea name="talent_reason" rows="2" class="form-control form-control-sm" placeholder="Alasan kandidat disimpan, cth: kuota penuh, atau lebih cocok di divisi lain"></textarea>
                             </div>
+                            @endif
 
                             <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">
                                 <i class="bi bi-arrow-repeat me-1"></i> Simpan Status Baru
@@ -338,8 +340,8 @@
 <script>
     // Kotak "Masukkan ke Talent Pool" hanya ditampilkan saat status Rejected dipilih
     const statusSelect = document.getElementById('newStatus');
-    if (statusSelect) {
-        const talentBox = document.getElementById('talentPoolBox');
+    const talentBox = document.getElementById('talentPoolBox');
+    if (statusSelect && talentBox) {
         function toggleTalentBox() {
             talentBox.classList.toggle('d-none', statusSelect.value !== 'Rejected');
         }

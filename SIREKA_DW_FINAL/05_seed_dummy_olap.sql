@@ -1351,3 +1351,57 @@ INSERT INTO complaint (nik, subject, category, description, status, admin_respon
 ('3601010000000029', 'Berkas sertifikat tidak terbaca', 'Proses Seleksi', 'Reviewer meminta sertifikat ulang padahal berkas sudah saya upload. Mohon dicek.', 'In Review', NULL, NULL, '2026-11-26 15:13:38', NULL),
 ('3601010000000084', 'Link Google Meet interview tidak bisa dibuka', 'Interview Schedule', 'Link Google Meet di email undangan interview tidak bisa dibuka, muncul pesan meeting tidak ditemukan.', 'Resolved', 'Link interview yang baru sudah dikirim ulang dan sudah kami uji.', '3171019999000007', '2026-11-29 08:18:46', '2026-12-01 08:18:46'),
 ('3601010000000052', 'Konfirmasi format upload berkas', 'Pendaftaran', 'Apakah berkas lamaran boleh diupload dalam format selain PDF?', 'Submitted', NULL, NULL, '2026-12-01 10:46:00', NULL);
+
+-- =====================================================================
+-- ATURAN TALENT POOL
+-- Talent pool hanya berisi pelamar lowongan tipe Kerja yang ditolak
+-- setelah interview: kuotanya sudah penuh padahal orangnya bagus, atau
+-- belum cocok di posisi itu tetapi berpotensi di divisi lain.
+-- Isi talent pool disusun ulang, maksimal 3 orang per kuartal.
+-- =====================================================================
+DELETE FROM talent_pool;
+
+DROP TEMPORARY TABLE IF EXISTS tmp_talent;
+CREATE TEMPORARY TABLE tmp_talent AS
+SELECT x.*
+FROM (
+    SELECT a.id_application, a.nik, a.applied_at, j.pic_nik,
+           ROW_NUMBER() OVER (PARTITION BY YEAR(a.applied_at), QUARTER(a.applied_at) ORDER BY a.id_application) AS urut
+    FROM application a
+    JOIN job j ON j.id_job = a.id_job
+    WHERE a.id_application IN (
+        -- satu lamaran Kerja yang ditolak per orang, dan orangnya belum diterima di mana pun
+        SELECT MAX(b.id_application)
+        FROM application b
+        JOIN job k ON k.id_job = b.id_job
+        WHERE k.job_type = 'Kerja' AND b.current_status = 'Rejected'
+          AND NOT EXISTS (SELECT 1 FROM application c WHERE c.nik = b.nik AND c.current_status = 'Accepted')
+        GROUP BY b.nik
+    )
+) x
+WHERE x.urut <= 3;
+
+INSERT INTO interview (id_application, interviewer_nik, tanggal, waktu, type, meeting_link, notes, status, nilai, rekomendasi, created_at)
+SELECT t.id_application, t.pic_nik, DATE(t.applied_at + INTERVAL 4 DAY), '10:00:00', 'Online',
+       'https://meet.google.com/sireka-interview', 'Interview pertama.', 'Completed',
+       IF(t.urut = 2, 74, 82), 'Talent Pool', t.applied_at + INTERVAL 2 DAY
+FROM tmp_talent t
+WHERE NOT EXISTS (SELECT 1 FROM interview i WHERE i.id_application = t.id_application);
+
+INSERT INTO candidate_stage_history (id_application, stage, status, notes, changed_by, changed_at)
+SELECT t.id_application, 'Interview', 'Completed', 'Interview pertama selesai.', t.pic_nik, t.applied_at + INTERVAL 4 DAY
+FROM tmp_talent t
+WHERE NOT EXISTS (SELECT 1 FROM candidate_stage_history h WHERE h.id_application = t.id_application AND h.stage = 'Interview');
+
+INSERT INTO talent_pool (nik, source_application, reason, status, added_by, added_at)
+SELECT t.nik, t.id_application,
+       IF(t.urut = 2,
+          'Belum cocok di posisi yang dilamar, tetapi berpotensi bagus di divisi lain.',
+          'Hasil interview bagus, tetapi kuota posisi sudah penuh.'),
+       'Available', t.pic_nik,
+       -- masuk talent pool 6 hari setelah melamar, tetap di kuartal yang sama
+       LEAST(t.applied_at + INTERVAL 6 DAY,
+             TIMESTAMP(LAST_DAY(MAKEDATE(YEAR(t.applied_at), 1) + INTERVAL (QUARTER(t.applied_at) * 3 - 1) MONTH), '17:00:00'))
+FROM tmp_talent t;
+
+DROP TEMPORARY TABLE tmp_talent;

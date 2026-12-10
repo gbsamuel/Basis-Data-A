@@ -640,7 +640,7 @@ LEFT JOIN (
     JOIN job_skill js ON js.id_skill = us.id_skill AND js.is_required = 1
     GROUP BY us.nik, js.id_job
 ) cocok ON cocok.nik = tp.nik AND cocok.id_job = j.id_job
-WHERE j.status = 'Open'
+WHERE j.status = 'Open' AND j.job_type = 'Kerja'
 ORDER BY j.id_job, tp.nik</sql>
     <limit>0</limit>
     <lookup/>

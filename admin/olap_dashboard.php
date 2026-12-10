@@ -214,7 +214,7 @@ if ($dw) {
             JOIN job j      ON j.id_job = a.id_job
             JOIN division d ON d.id_division = j.id_division
             LEFT JOIN talent_pool t ON t.nik = a.nik
-            WHERE a.current_status = 'Rejected' $wR
+            WHERE a.current_status = 'Rejected' AND j.job_type = 'Kerja' $wR
         ");
         $stmt->execute($pR);
         $ditolak = $stmt->fetch();
@@ -608,7 +608,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <!-- ===================== TALENT POOL ===================== -->
                 <div class="tab-pane <?= $tab === 'talent' ? 'show active' : '' ?>" id="pane-talent">
                     <h5 class="fw-bold mb-1">Kecocokan Skill Talent Pool</h5>
-                    <p class="olap-intro">Pelamar yang ditolak tetapi masih potensial disimpan di talent pool. Di sini terlihat siapa saja mereka dan lowongan kerja mana yang cocok untuk mereka, sebelum membuka rekrutmen baru.</p>
+                    <p class="olap-intro">Pelamar lowongan kerja yang ditolak setelah interview, tetapi masih potensial (misalnya kuotanya penuh), disimpan di talent pool. Di sini terlihat siapa saja mereka dan lowongan kerja mana yang cocok untuk mereka, sebelum membuka rekrutmen baru.</p>
                     <dl class="olap-axes">
                         <div><dt>Sumbu X</dt><dd>Lowongan</dd></div>
                         <div><dt>Sumbu Y</dt><dd>Kandidat</dd></div>
@@ -617,10 +617,10 @@ require_once __DIR__ . '/../includes/header.php';
                     </dl>
 
                     <div class="row g-3 mb-4">
-                        <div class="col-lg-6"><?php renderPie('talent', 'pieDitolak', 'Pelamar yang ditolak', 'orang', [
+                        <div class="col-lg-6"><?php renderPie('talent', 'pieDitolak', 'Pelamar kerja yang ditolak', 'orang', [
                             ['Masuk talent pool', (int)$ditolak['masuk'], '#1e40af', '#fff'],
                             ['Tidak masuk talent pool', (int)$ditolak['ditolak'] - (int)$ditolak['masuk'], '#e2e8f0', '#334155'],
-                        ], false); ?></div>
+                        ], 'Lowongan kerja'); ?></div>
                         <div class="col-lg-6"><?php renderPie('talent', 'pieKandidat', 'Kandidat menurut kecocokan terbaiknya', 'kandidat', [
                             ['Cocok penuh (100%)', $tier['100'], '#15803d', '#fff'],
                             ['Cukup cocok (50 sampai 99%)', $tier['50'], '#4ade80', '#14532d'],

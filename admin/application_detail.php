@@ -42,6 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$canProcess) {
     exit;
 }
 
+// Talent pool hanya untuk lowongan tipe Kerja, dan pelamarnya sudah sampai tahap interview
+$stmtIv = $pdo->prepare("SELECT 1 FROM interview WHERE id_application = ? AND status <> 'Cancelled' LIMIT 1");
+$stmtIv->execute([$appId]);
+$bisaTalentPool = $app['job_type'] === 'Kerja' && $stmtIv->fetchColumn();
+
 // Handle Update Recruitment Status
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_status'])) {
     $newStatus = trim($_POST['new_status'] ?? '');
@@ -59,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_status'
         $stmtUpdate->execute([$newStatus, $appId]);
 
         // 2. Record stage history in relational table CANDIDATE_STAGE_HISTORY
-        $addToPool = $newStatus === 'Rejected' && isset($_POST['add_talent_pool']);
+        $addToPool = $bisaTalentPool && $newStatus === 'Rejected' && isset($_POST['add_talent_pool']);
         // Catatan riwayat terlihat oleh pelamar, jadi info talent pool (data internal HR) tidak ditulis di sini
         recordStageHistory($pdo, $appId, $newStatus, 'Completed', $notes, $adminNik);
 
@@ -390,14 +395,16 @@ require_once __DIR__ . '/../includes/header.php';
                                 <textarea name="notes" rows="3" class="form-control" placeholder="Tuliskan catatan internal atau alasan keputusan..."></textarea>
                             </div>
 
+                            <?php if ($bisaTalentPool): ?>
                             <!-- Muncul hanya saat status Rejected dipilih -->
                             <div id="talentPoolBox" class="mb-3 p-3 bg-light rounded-3 border d-none">
                                 <div class="form-check mb-2">
                                     <input class="form-check-input" type="checkbox" name="add_talent_pool" id="addTalentPool" value="1">
                                     <label class="form-check-label small fw-semibold" for="addTalentPool">Masukkan ke Talent Pool</label>
                                 </div>
-                                <textarea name="talent_reason" rows="2" class="form-control form-control-sm" placeholder="Alasan kandidat disimpan, cth: kuota penuh, portofolio kuat"></textarea>
+                                <textarea name="talent_reason" rows="2" class="form-control form-control-sm" placeholder="Alasan kandidat disimpan, cth: kuota penuh, atau lebih cocok di divisi lain"></textarea>
                             </div>
+                            <?php endif; ?>
 
                             <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">
                                 <i class="bi bi-arrow-repeat me-1"></i> Simpan Status Baru
@@ -537,8 +544,8 @@ require_once __DIR__ . '/../includes/header.php';
 <script>
     // Kotak "Masukkan ke Talent Pool" hanya ditampilkan saat status Rejected dipilih
     const statusSelect = document.getElementById('newStatus');
-    if (statusSelect) {
-        const talentBox = document.getElementById('talentPoolBox');
+    const talentBox = document.getElementById('talentPoolBox');
+    if (statusSelect && talentBox) {
         function toggleTalentBox() {
             talentBox.classList.toggle('d-none', statusSelect.value !== 'Rejected');
         }

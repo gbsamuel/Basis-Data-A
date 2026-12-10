@@ -274,7 +274,7 @@ Database dibuat dengan `utf8mb4_unicode_ci`, sama dengan `sireka_db`. Collation 
 | Tabel | Grain (1 baris =) | Kolom | Primary key |
 |---|---|---|---|
 | `FACT_LAMARAN` | lamaran per tanggal melamar per lowongan | `sk_time`, `sk_job`, `sk_divisi`, `jumlah_lamaran`, `jumlah_diterima` | (`sk_time`, `sk_job`) |
-| `FACT_TALENT_POOL` | 1 kandidat talent pool x 1 lowongan Open | `sk_pelamar`, `sk_job`, `sk_time`, `jumlah_skill_cocok`, `persen_kecocokan` | (`sk_pelamar`, `sk_job`) |
+| `FACT_TALENT_POOL` | 1 kandidat talent pool x 1 lowongan Kerja yang Open | `sk_pelamar`, `sk_job`, `sk_time`, `jumlah_skill_cocok`, `persen_kecocokan` | (`sk_pelamar`, `sk_job`) |
 | `FACT_COMPLAINT` | 1 keluhan | `sk_complaint`, `sk_time`, `sk_divisi`, `total_solved` (0/1), `total_not_solved` (0/1) | (`sk_complaint`) |
 
 `jumlah_diterima` adalah jumlah lamaran berstatus `Accepted` pada baris itu. Kolom ini ditambahkan supaya dashboard bisa membandingkan lamaran masuk dengan yang diterima.
@@ -289,7 +289,7 @@ Database dibuat dengan `utf8mb4_unicode_ci`, sama dengan `sireka_db`. Collation 
 | `DIM_PELAMAR` | 22 |
 | `DIM_COMPLAINT` | 72 |
 | `FACT_LAMARAN` | 333 (`SUM(jumlah_lamaran)` = 334, `SUM(jumlah_diterima)` = 44) |
-| `FACT_TALENT_POOL` | 660 (22 kandidat x 30 lowongan Open) |
+| `FACT_TALENT_POOL` | 198 (22 kandidat x 9 lowongan Kerja yang Open) |
 | `FACT_COMPLAINT` | 72 (56 selesai, 16 belum selesai) |
 
 Per tahun: 2025 ada 150 lamaran dengan 18 diterima, 2026 ada 184 lamaran dengan 26 diterima. Keluhan: 2025 ada 31 (3 belum selesai), 2026 ada 41 (13 belum selesai).
@@ -334,7 +334,7 @@ Jalankan dari `cmd` atau PowerShell. Dari Git Bash, argumen yang diawali `/` diu
 | `ETL_DIM_PELAMAR.ktr` | Pelamar di `talent_pool` (nama dari `user_all`), plus `GROUP_CONCAT` skill dari `user_skill` |
 | `ETL_DIM_COMPLAINT.ktr` | `complaint JOIN user_all`, status diubah jadi Solved / Not Solved |
 | `ETL_FACT_LAMARAN.ktr` | Per tanggal per lowongan: `COUNT(*)` sebagai `jumlah_lamaran` dan `SUM(current_status = 'Accepted')` sebagai `jumlah_diterima`, lalu cari `sk_time`, `sk_job`, `sk_divisi` |
-| `ETL_FACT_TALENT_POOL.ktr` | Setiap kandidat talent pool dipasangkan dengan setiap lowongan Open yang punya skill wajib. `persen_kecocokan = ROUND(cocok x 100 / jumlah skill wajib, 2)`. `sk_time` dari tanggal kandidat masuk talent pool. |
+| `ETL_FACT_TALENT_POOL.ktr` | Setiap kandidat talent pool dipasangkan dengan setiap lowongan tipe Kerja yang Open dan punya skill wajib. `persen_kecocokan = ROUND(cocok x 100 / jumlah skill wajib, 2)`. `sk_time` dari tanggal kandidat masuk talent pool. |
 | `ETL_FACT_COMPLAINT.ktr` | Satu baris per keluhan. Divisi diambil dari **lamaran terakhir pelamar sebelum keluhan dibuat**, atau "Belum ditentukan" kalau belum pernah melamar. |
 
 ---
@@ -369,7 +369,8 @@ Setiap tab dibuka dengan **pie chart (donut)** untuk melihat proporsi: persen te
    - Grafik dan tabel per divisi: lamaran per tahun, jumlah diterima, dan tingkat diterima.
    - Tabel rincian divisi x tipe program x kuartal, dengan baris Jumlah per divisi (roll-up).
 2. **Talent Pool** (alurnya: ditolak, disimpan di talent pool, dicarikan posisi lain)
-   - Pie chart pelamar yang ditolak: berapa yang masuk talent pool dan berapa yang tidak.
+   - **Aturan:** talent pool hanya berisi pelamar lowongan tipe Kerja yang ditolak setelah interview pertama: kuotanya penuh padahal orangnya bagus, atau belum cocok di posisi itu tetapi berpotensi di divisi lain. Di web, kotak "Masukkan ke Talent Pool" hanya muncul untuk lamaran seperti itu.
+   - Pie chart pelamar kerja yang ditolak: berapa yang masuk talent pool dan berapa yang tidak.
    - Pie chart kandidat menurut kecocokan terbaiknya (100%, 50 sampai 99%, di bawah 50%), khusus untuk lowongan tipe Kerja.
    - Tabel kandidat talent pool dan potensinya: dulu ditolak di lowongan mana, berpotensi ke mana (sampai 3 lowongan kerja dengan kecocokan minimal 50%), dan persennya.
    - Heatmap persen kecocokan setiap kandidat dengan semua lowongan kerja (dice).
@@ -394,7 +395,7 @@ File: `UAS/05_seed_dummy_olap.sql` (salinannya juga di `SIREKA_DW_FINAL/`). Dija
 | DW | Kombinasi yang dicek | Terisi |
 |---|---|---|
 | Tren Lamaran | tahun x kuartal x divisi x tipe program | 224 dari 224 |
-| Talent Pool (data warehouse; dashboard hanya memakai tipe Kerja) | tahun x kuartal x divisi x tipe program | 224 dari 224 |
+| Talent Pool (khusus tipe Kerja) | tahun x kuartal x divisi | 56 dari 56 |
 | Keluhan | tahun x kuartal x divisi | 56 dari 56 |
 
 Selain itu seluruh 224 kombinasi filter di dashboard sudah dicoba dan tidak ada bagian halaman yang kosong.
@@ -404,7 +405,7 @@ Isinya:
 - **18 lowongan baru** supaya setiap divisi punya lowongan di keempat tipe program (sebelumnya banyak divisi tidak punya Magang, Management Trainee, atau PKL), lengkap dengan skill wajibnya.
 - **96 pelamar dummy** (email `@dummy.sireka.id`, password `user123`): 24 siswa SMK untuk lowongan PKL, sisanya D3, S1, dan S2 dengan latar belakang dan skill sesuai bidang. Pelamar dicocokkan dengan tipe program (misalnya PKL hanya untuk siswa SMK, Management Trainee untuk S1 dan S2).
 - **326 lamaran** (ditambah 8 dari data contoh): minimal satu per kombinasi, dengan jumlah yang lebih banyak di divisi populer dan di 2026. Status disesuaikan dengan tanggal: lamaran lama sudah Diterima atau Ditolak, lamaran terbaru masih diproses. Satu pelamar hanya diterima sekali.
-- **20 kandidat talent pool baru**, 2 sampai 3 orang di setiap kuartal dari pelamar yang ditolak, dengan tanggal masuk di kuartal yang sama.
+- **22 kandidat talent pool**, 1 sampai 3 orang di setiap kuartal, semuanya pelamar lowongan Kerja yang ditolak setelah interview.
 - **70 keluhan** dengan 6 kategori, minimal satu di setiap kuartal untuk setiap divisi. Divisi keluhan mengikuti lamaran terakhir pelamar sebelum keluhan dibuat, sama dengan aturan di ETL. Setiap tahun ada keluhan yang sudah selesai dan yang belum.
 
 File ini dibuat oleh skrip pembangkit dengan seed acak tetap, jadi isinya selalu sama. Bagian awal file menghapus data dummy lama, jadi aman dijalankan berulang kali.

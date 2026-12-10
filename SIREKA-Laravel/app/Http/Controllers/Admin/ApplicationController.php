@@ -119,6 +119,10 @@ class ApplicationController extends Controller
             return redirect($detailUrl);
         }
 
+        // Talent pool hanya untuk lowongan tipe Kerja, dan pelamarnya sudah sampai tahap interview
+        $bisaTalentPool = $app['job_type'] === 'Kerja'
+            && DB::selectOne("SELECT 1 AS ada FROM interview WHERE id_application = ? AND status <> 'Cancelled' LIMIT 1", [$appId]);
+
         // Handle Update Recruitment Status
         if ($isPost && $request->request->has('action_update_status')) {
             $newStatus = trim($request->post('new_status', ''));
@@ -135,7 +139,7 @@ class ApplicationController extends Controller
                 DB::update('UPDATE application SET current_status = ?, updated_at = NOW() WHERE id_application = ?', [$newStatus, $appId]);
 
                 // 2. Record stage history in relational table CANDIDATE_STAGE_HISTORY
-                $addToPool = $newStatus === 'Rejected' && $request->request->has('add_talent_pool');
+                $addToPool = $bisaTalentPool && $newStatus === 'Rejected' && $request->request->has('add_talent_pool');
                 // Catatan riwayat terlihat oleh pelamar, jadi info talent pool (data internal HR) tidak ditulis di sini
                 recordStageHistory($appId, $newStatus, 'Completed', $notes, $adminNik);
 
@@ -273,6 +277,7 @@ class ApplicationController extends Controller
             'existingInterview' => $existingInterview,
             'interviewersList' => $interviewersList,
             'poolStatus' => $poolStatus,
+            'bisaTalentPool' => $bisaTalentPool,
         ]);
     }
 }

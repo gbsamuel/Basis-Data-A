@@ -35,11 +35,11 @@ CARA LENGKAP (menjalankan ETL sendiri)
    DIM_COMPLAINT      72 baris
    FACT_LAMARAN      333 baris, SUM(jumlah_lamaran) = 334, SUM(jumlah_diterima) = 44
                      (2025: 150 lamaran, 18 diterima; 2026: 184 lamaran, 26 diterima)
-   FACT_TALENT_POOL  660 baris (22 kandidat x 30 lowongan Open)
+   FACT_TALENT_POOL  198 baris (22 kandidat x 9 lowongan Kerja yang Open)
    FACT_COMPLAINT     72 baris (56 selesai, 16 belum selesai)
 
    V3 dan V4 di file verifikasi HARUS 0 baris.
 
 Isi data dummy: setiap kombinasi tahun (2025, 2026) x kuartal (Q1-Q4) x divisi (7) x
 tipe program (Kerja, Magang, Management Trainee, PKL) berisi data di ketiga DW
-(lamaran 224 kombinasi, talent pool 224, keluhan 56 kombinasi tahun x kuartal x divisi).
+(lamaran 224 kombinasi; talent pool dan keluhan 56 kombinasi tahun x kuartal x divisi).

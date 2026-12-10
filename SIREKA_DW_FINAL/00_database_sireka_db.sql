@@ -596,9 +596,7 @@ INSERT INTO `interview` (`id_interview`, `id_application`, `interviewer_nik`, `t
 (2, 8, '3171019999000007', '2026-09-16', '14:00:00', 'Online', 'Online via Google Meet', 'https://meet.google.com/xyz-dev-intern', 'Live coding review dan diskusi proyek web programming.', 'Scheduled');
 
 -- 11. Talent Pool (satu-satunya penanda talent pool, per orang)
-INSERT INTO `talent_pool` (`id_talent_pool`, `nik`, `source_application`, `reason`, `status`, `added_by`, `added_at`) VALUES
-(1, '3174021102000003', 6, 'Kandidat memiliki leadership dan technical adaptability yang sangat baik. Kuota batch penuh, diprioritaskan saat ekspansi tim kuartal berikutnya.', 'Available', '3171012301900001', '2026-08-26 09:00:00'),
-(2, '3275010904990008', NULL, 'Kandidat memiliki portofolio UI/UX Figma berstandar tinggi, disimpan untuk kebutuhan proyek produk baru.', 'Available', '3171019999000006', '2026-09-01 10:00:00');
+-- Isi talent pool dibuat di UAS/05_seed_dummy_olap.sql (hanya pelamar Kerja yang ditolak setelah interview)
 
 -- 12. Letter of Acceptance (LoA) - Official from PT Solusi Teknologi Nusantara
 INSERT INTO `loa` (`id_loa`, `id_application`, `loa_number`, `issue_date`, `join_date`, `position`, `division`, `status`, `authorized_by`, `notes`) VALUES
